@@ -45,6 +45,7 @@ summary{cursor:pointer;font-weight:700}
 .row label{display:inline;margin:0;font-size:13px;color:var(--tx)}
 #save{position:fixed;left:0;right:0;bottom:0;z-index:15;background:var(--cd);border-top:1px solid var(--ln);padding:0 14px calc(10px + env(safe-area-inset-bottom,0px));text-align:center}
 #save.d .b::after{content:" ●";color:var(--wn)}
+.pic{display:block;max-width:100%;height:auto;margin-top:10px;border:1px solid var(--ln)}
 .qr svg{width:100%;height:auto;display:block}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
@@ -67,15 +68,31 @@ const pts=a=>S.missions.filter(m=>a.done.includes(m.id)).reduce((s,m)=>s+(+m.pts
 const LV=()=>(S.site.levels&&S.site.levels.length?S.site.levels:[0,20,50,100,200]);
 const lvl=a=>{const p=pts(a),L=LV();let c=0;L.forEach((t,i)=>{if(p>=t)c=i});const f=parseInt(String(a.rank).replace(/\D/g,''))||1;return Math.max(c+1,f)};
 const nextTxt=a=>{const L=LV(),l=lvl(a);return l>=L.length?'Eng yuqori daraja ✔':`Keyingi daraja (L-${l+1}) uchun yana ${Math.max(L[l]-pts(a),0)} ball kerak`};
+const pic=u=>/^(https:\/\/|images\/)/.test(u||'')?`<img class="pic" src="${esc(u)}" alt="" loading="lazy">`:'';
+async function upload(inp){
+  const f=inp.files[0],d=inp.dataset,g=GH();if(!f)return;
+  if(!g.repo||!g.token){V.msg='Rasm yuklash uchun avval GitHub ulang (Sozlamalar). Yoki rasmni repoga oʻzingiz yuklab, yoʻlini yozing: images/nom.jpg';return R()}
+  if(f.size>3*1024*1024){V.msg='Rasm 3 MB dan kichik boʻlsin.';return R()}
+  const ext=(f.name.split('.').pop()||'').toLowerCase();
+  if(!['jpg','jpeg','png','webp','gif'].includes(ext)){V.msg='Faqat JPG, PNG, WEBP yoki GIF.';return R()}
+  const path='images/'+d.id+'-'+Date.now().toString(36)+'.'+ext;
+  try{
+    const b64=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]);r.onerror=no;r.readAsDataURL(f)});
+    const r=await fetch('https://api.github.com/repos/'+g.repo+'/contents/'+path,{method:'PUT',headers:{Authorization:'Bearer '+g.token,Accept:'application/vnd.github+json'},body:JSON.stringify({message:'Rasm: '+path,content:b64})});
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    const o=d.up==='sec'?S.sections.find(x=>x.id===d.id):S.missions.find(x=>x.id===d.id);
+    o.img=path;dirty();V.msg='Rasm yuklandi: '+path+'. Endi SAQLASH ni bosing.';
+  }catch(e){V.msg='Rasm yuklanmadi: '+e.message}
+  R()}
 const hdr=l=>`<header><b>▌ ${esc(S.site.title)} · ${l}</b><button class="out" data-act="out">Chiqish</button></header>`;
 const login=()=>`<div class="box"><span class="stamp">${V.adm?'ADMINISTRATOR':'MAXFIY'}</span><h1>${esc(S.site.title)}</h1><p class="mu">${esc(S.site.motto)}</p><label>${V.adm?'ADMIN PAROLI':'AGENT KODI'}</label><input id="in" type="password" autocomplete="off" placeholder="••••••••"><p class="rd">${esc(V.msg)}</p><button class="b" data-act="${V.adm?'ladm':'login'}">KIRISH ▸</button><p><a href="#" class="mu sm" data-act="adm">${V.adm?'◂ Agent sifatida kirish':'Administrator'}</a></p></div>`;
-const agent=a=>{const ms=S.missions.filter(m=>m.to.includes(a.h));return hdr('AGENT '+esc(a.name)+' [L-'+lvl(a)+']')+`<main><div class="notice">${esc(S.site.notice)}</div><div class="stats"><div><b>${pts(a)}</b><span>BALL</span></div><div><b>${a.done.length}/${ms.length}</b><span>VAZIFALAR</span></div></div><p class="mu sm">${nextTxt(a)}</p><h2>▌ VAZIFALAR</h2>${ms.map(m=>{const d=a.done.includes(m.id);return `<div class="card ${d?'ok':''}"><b>${esc(m.title)}</b> <span class="tag">${d?'BAJARILDI':esc(m.pts)+' BALL'}</span><p class="pre">${esc(m.desc)}</p></div>`}).join('')||'<p class="mu">Hozircha vazifa berilmagan.</p>'}<h2>▌ ARXIV BOʻLIMLARI</h2>${S.sections.map(s=>`<details class="card"><summary>${esc(s.title)}</summary><p class="pre">${esc(s.body)}</p></details>`).join('')||'<p class="mu">Boʻlimlar yoʻq.</p>'}</main>`};
+const agent=a=>{const ms=S.missions.filter(m=>m.to.includes(a.h));return hdr('AGENT '+esc(a.name)+' [L-'+lvl(a)+']')+`<main><div class="notice">${esc(S.site.notice)}</div><div class="stats"><div><b>${pts(a)}</b><span>BALL</span></div><div><b>${a.done.length}/${ms.length}</b><span>VAZIFALAR</span></div></div><p class="mu sm">${nextTxt(a)}</p><h2>▌ VAZIFALAR</h2>${ms.map(m=>{const d=a.done.includes(m.id);return `<div class="card ${d?'ok':''}"><b>${esc(m.title)}</b> <span class="tag">${d?'BAJARILDI':esc(m.pts)+' BALL'}</span><p class="pre">${esc(m.desc)}</p>${pic(m.img)}</div>`}).join('')||'<p class="mu">Hozircha vazifa berilmagan.</p>'}<h2>▌ ARXIV BOʻLIMLARI</h2>${S.sections.map(s=>`<details class="card"><summary>${esc(s.title)}</summary><p class="pre">${esc(s.body)}</p>${pic(s.img)}</details>`).join('')||'<p class="mu">Boʻlimlar yoʻq.</p>'}</main>`};
 const T={
 site:()=>`<label>SAYT NOMI</label><input data-s="title" value="${esc(S.site.title)}"><label>SHIOR</label><input data-s="motto" value="${esc(S.site.motto)}"><label>EʼLON (agentlarga koʻrinadi)</label><textarea data-s="notice">${esc(S.site.notice)}</textarea><label>DARAJA BALLARI (L-1, L-2, L-3… uchun, vergul bilan)</label><input data-lv value="${esc(LV().join(', '))}"><h2>▌ GITHUB ULANISH</h2><label>REPO (egasi/nomi)</label><input data-gh="repo" value="${esc(GH().repo)}" placeholder="ismingiz/scp-sayt"><label>TOKEN (faqat shu seans uchun)</label><input data-gh="token" type="password" value="${esc(GH().token)}">`,
-sec:()=>S.sections.map(s=>`<div class="card"><input data-sec="${s.id}" data-f="title" value="${esc(s.title)}"><textarea data-sec="${s.id}" data-f="body">${esc(s.body)}</textarea><button class="b r" data-act="delsec" data-id="${s.id}">Oʻchirish</button></div>`).join('')+`<button class="b" data-act="addsec">+ BOʻLIM QOʻSHISH</button>`,
+sec:()=>S.sections.map(s=>`<div class="card"><input data-sec="${s.id}" data-f="title" value="${esc(s.title)}"><textarea data-sec="${s.id}" data-f="body">${esc(s.body)}</textarea><label>RASM (images/nom.jpg yoki https://…)</label><input data-sec="${s.id}" data-f="img" value="${esc(s.img||'')}"><label>YOKI RASM YUKLASH</label><input type="file" accept="image/*" data-up="sec" data-id="${s.id}"><button class="b r" data-act="delsec" data-id="${s.id}">Oʻchirish</button></div>`).join('')+`<button class="b" data-act="addsec">+ BOʻLIM QOʻSHISH</button>`,
 ag:()=>`<div class="card"><label>ISM</label><input id="nn"><label>BOSHLANGʻICH DARAJA</label><input id="nr" value="L-1"><label>KIRISH KODI (siz berasiz)</label><input id="nc"><button class="b" data-act="addag">+ AGENT QOʻSHISH</button></div>`+S.agents.map(a=>`<div class="card"><b>${esc(a.name)}</b> <span class="tag">L-${lvl(a)}</span> <span class="mu">${pts(a)} ball</span><br><button class="b r" data-act="delag" data-id="${a.h}">Oʻchirish</button></div>`).join(''),
 qr:()=>qrView(),
-ms:()=>`<div class="card"><label>SARLAVHA</label><input id="mt"><label>TAVSIF</label><textarea id="md"></textarea><label>BALL</label><input id="mp" type="number" value="10"><button class="b" data-act="addm">+ VAZIFA QOʻSHISH</button></div>`+S.missions.map(m=>`<div class="card"><input data-mi="${m.id}" data-f="title" value="${esc(m.title)}"><textarea data-mi="${m.id}" data-f="desc">${esc(m.desc)}</textarea><label>BALL</label><input data-mi="${m.id}" data-f="pts" type="number" value="${esc(m.pts)}">${S.agents.map(a=>`<div class="row"><span>${esc(a.name)}</span><label><input type="checkbox" data-as="${m.id}" data-a="${a.h}" ${m.to.includes(a.h)?'checked':''}> Berilgan</label><label><input type="checkbox" data-dn="${m.id}" data-a="${a.h}" ${a.done.includes(m.id)?'checked':''}> Bajarildi</label></div>`).join('')}<button class="b r" data-act="delm" data-id="${m.id}">Oʻchirish</button></div>`).join('')};
+ms:()=>`<div class="card"><label>SARLAVHA</label><input id="mt"><label>TAVSIF</label><textarea id="md"></textarea><label>BALL</label><input id="mp" type="number" value="10"><button class="b" data-act="addm">+ VAZIFA QOʻSHISH</button></div>`+S.missions.map(m=>`<div class="card"><input data-mi="${m.id}" data-f="title" value="${esc(m.title)}"><textarea data-mi="${m.id}" data-f="desc">${esc(m.desc)}</textarea><label>RASM (images/nom.jpg yoki https://…)</label><input data-mi="${m.id}" data-f="img" value="${esc(m.img||'')}"><label>YOKI RASM YUKLASH</label><input type="file" accept="image/*" data-up="mi" data-id="${m.id}"><label>BALL</label><input data-mi="${m.id}" data-f="pts" type="number" value="${esc(m.pts)}">${S.agents.map(a=>`<div class="row"><span>${esc(a.name)}</span><label><input type="checkbox" data-as="${m.id}" data-a="${a.h}" ${m.to.includes(a.h)?'checked':''}> Berilgan</label><label><input type="checkbox" data-dn="${m.id}" data-a="${a.h}" ${a.done.includes(m.id)?'checked':''}> Bajarildi</label></div>`).join('')}<button class="b r" data-act="delm" data-id="${m.id}">Oʻchirish</button></div>`).join('')};
 function qrSvg(c,m){const q=qrcode(0,'M');q.addData(location.href.split('#')[0]);q.make();return q.createSvgTag(c,m)}
 function qrView(){let svg='';try{svg=qrSvg(6,3)}catch{}
   return `<div class="card"><p class="mu sm">SAYT HAVOLASI</p><p class="pre">${esc(location.href.split('#')[0])}</p><div class="qr" style="background:#fff;padding:6px;max-width:300px;margin:14px auto">${svg||'<p style="color:#000">QR yaratib boʻlmadi (internetni tekshiring).</p>'}</div><p class="mu sm">Telefon kamerasi bilan skaner qiling: sayt kirish oynasi ochiladi.</p><button class="b" data-act="qrdl">QR NI YUKLAB OLISH (SVG)</button></div>`}
@@ -124,6 +141,7 @@ document.addEventListener('input',e=>{const d=e.target.dataset;
   else if(d.gh){const g={...GH(),[d.gh]:e.target.value.trim()};try{sessionStorage.setItem('scp_gh',JSON.stringify(g))}catch{}return}
   else return;dirty()});
 document.addEventListener('change',e=>{const d=e.target.dataset,c=e.target.checked;
+  if(d.up){upload(e.target);return}
   if(d.as){const m=S.missions.find(x=>x.id===d.as);m.to=m.to.filter(h=>h!==d.a);if(c)m.to.push(d.a);dirty()}
   if(d.dn){const a=S.agents.find(x=>x.h===d.a);a.done=a.done.filter(i=>i!==d.dn);if(c)a.done.push(d.dn);dirty()}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='in')$('.box .b').click()});

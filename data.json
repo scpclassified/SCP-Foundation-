@@ -1,14 +1,34 @@
 {
   "site": {
     "title": "SCP Maxfiy Jamiyat",
-    "motto": "Xavfsizlashtir. Saqla. Himoya qil.",
-    "notice": "Xush kelibsiz, agent. Barcha harakatlar qayd etiladi."
+    "motto": "Xavfsizlashtir | Saqla | Himoya qil",
+    "notice": "Xush kelibsiz!\nO'yinda ishtirok etish xavfsiz va sarguzasht uchun yaratilgan!"
   },
   "sections": [
     {
       "id": "s1",
-      "title": "Asosiy qoidalar",
-      "body": "1. Anomal obyektlarga ruxsatsiz yaqinlashmang.\n2. Maʼlumotni jamgʻarmadan tashqariga chiqarmang.\n3. Har bir hodisa haqida darhol xabar bering."
+      "title": "O'yin Haqida",
+      "body": "SCP: CLASSIFIED\n\nMAXFIY TASHKILOT. YASHIRIN SIRLAR. XAVFLI OBYEKTLAR.\n\nSCP: CLASSIFIED — bu sirli hodisalar, noma'lum mavjudotlar va maxfiy tajribalar olamiga asoslangan interaktiv sarguzasht o‘yini.\n\nSiz maxfiy SCP tashkilotiga yangi qabul qilingan agent sifatida o‘yinni boshlaysiz. Sizga maxsus topshiriqlar beriladi. Har bir topshiriq sizni yangi sirlar, noma'lum obyektlar va yashirin ma'lumotlarga yaqinlashtiradi.\n\nO‘YIN MAQSADI\n\nMaxfiy topshiriqlarni bajarish, yashirilgan SCP obyektlarini aniqlash, maxfiy hujjatlarni topish va tashkilot tomonidan berilgan operatsiyalarni muvaffaqiyatli yakunlash.\n\nO‘YIN JARAYONI\n\n1. Ro‘yxatdan o‘tish va agent profilini yaratish.\n2. Shaxsiy identifikatsiya raqamini olish.\n3. Maxfiy topshiriqlarni qabul qilish.\n4. Belgilangan hududlardan dalillar va hujjatlarni izlash.\n5. Shifrlangan kodlarni yechish.\n6. Keyingi maxfiy operatsiyaga yo‘llanma olish.\n\nMAXFIYLIK QOIDASI\n\nHar bir agent tashkilot qoidalariga rioya qilishi shart. Topshiriqlarni ruxsatsiz oshkor qilish, yolg‘on ma'lumot taqdim etish va operatsiyalarga xalaqit berish taqiqlanadi.\n\nSIZ TAYYORMISIZ?\n\nTashkilot sizni kuzatmoqda. Birinchi topshiriqni olish va maxfiy dunyoga kirish vaqti keldi.\n\nSCP FOUNDATION — WE SECURE. WE CONTAIN. WE PROTECT.\n\nBarcha ma'lumotlar maxfiy. Ruxsatsiz kirish taqiqlanadi."
+    },
+    {
+      "id": "s8so807",
+      "title": "SCP Haqida",
+      "body": "SCP Jamiyati sirli tashkilot. U oddiy odamlarga xavf solishi mumkin bo‘lgan g‘ayritabiiy (anomal) obyektlarni topadi, saqlaydi va tadqiq qiladi. Maqsadimiz: odamlar tinch yashashi uchun bu sirlarni yashirin ushlab turish."
+    },
+    {
+      "id": "s9h2m18",
+      "title": "Shior Haqida",
+      "body": "XAVFSIZLASHTIR | SAQLA | HIMOYA QIL\nXavfsizlashtir: obyektni topib, nazoratga ol.\nSaqla: uni maxsus joyda xavfsiz ushla.\nHimoya qil: odamlarni undan va undan keyingi xavfdan asra."
+    },
+    {
+      "id": "selhtkn",
+      "title": "Obyekt Sinflari",
+      "body": "Safe: nazorat qilish oson va xavfi past.\nEuclid: xatti-harakati oldindan aytib bo‘lmaydi.\nKeter: saqlash juda qiyin va juda xavfli.\nGumon bo‘lsa, obyektni Keter deb hisoblang."
+    },
+    {
+      "id": "soqhthe",
+      "title": "Ishtirokchilarga",
+      "body": "1. Obyektga ruxsatsiz yaqinlashmang.\n2. Maxfiy ma’lumotni tashqariga chiqarmang.\n3. Ko‘rgan hodisangiz haqida darhol xabar bering.\n4. Buyruqlarni so‘zsiz va aniq bajaring.\n5. O‘z kodingizni hech kimga bermang.\n\n Ruxsat darajalari\nL-1: yangi agent, oddiy topshiriqlar.\nL-2: arxiv bilan ishlash.\nL-3: obyektlarni kuzatish.\nL-4: tadqiqot va maxfiy topshiriqlar.\nL-5: eng yuqori daraja, barcha hujjatlarga ruxsat.\n\n Vazifalar qanday ishlaydi\nVazifalarni admin beradi. Har bir vazifa uchun ball olinadi. Vazifa bajarilgach, admin uni \"Bajarildi\" deb belgilaydi va ballingiz profilingizda ko‘rinadi.\n\n Aloqa va hisobot\nKo‘rgan g‘alati hodisalar yoki savollaringizni to‘g‘ridan-to‘g‘ri administratorga yozing. Faqat o‘z kodingiz bilan kiring."
     }
   ],
   "missions": [

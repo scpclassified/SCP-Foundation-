@@ -33,13 +33,14 @@
   ],
   "missions": [
     {
-      "id": "m1",
-      "title": "Birinchi topshiriq",
-      "desc": "Arxivdagi asosiy qoidalarni oʻqib chiqing.",
+      "id": "msreham",
+      "title": "S-001 Topshiriq",
+      "desc": "Voqea: Tadqiqotchi saqlash bo‘limidagi qadimiy ko‘zguni tekshirayotgan edi. Protokolga ko‘ra, agar ko‘zgu ichidagi aks fizika qonunlariga zid harakat qilsa, xonani zudlik bilan tark etish shart, chunki aks haqiqiy odamning o‘rnini egallashga tayyorlanayotgan bo‘ladi. Kuzatuv kamerasi tasvirini ko‘rgan operator darhol evakuatsiya tugmasini bosdi.\n\nSavol: Rasmga sinchiklab qarang — ko‘zgu ichidagi aks qaysi 2 ta mantiqiy xatoga yo‘l qo‘ydi?",
       "pts": 10,
       "to": [
         "54af095bec5795950d72e3b5c0fc73fce98cc6faef0696fd31b1941faf80dfb6"
-      ]
+      ],
+      "img": "images/msreham-mxw7qjd8.jpg"
     }
   ],
   "agents": [

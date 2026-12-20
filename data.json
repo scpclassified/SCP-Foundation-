@@ -1,0 +1,33 @@
+{
+  "site": {
+    "title": "SCP Jamgʻarmasi",
+    "motto": "Xavfsizlashtir. Saqla. Himoya qil.",
+    "notice": "Xush kelibsiz, agent. Barcha harakatlar qayd etiladi."
+  },
+  "sections": [
+    {
+      "id": "s1",
+      "title": "Asosiy qoidalar",
+      "body": "1. Anomal obyektlarga ruxsatsiz yaqinlashmang.\n2. Maʼlumotni jamgʻarmadan tashqariga chiqarmang.\n3. Har bir hodisa haqida darhol xabar bering."
+    }
+  ],
+  "missions": [
+    {
+      "id": "m1",
+      "title": "Birinchi topshiriq",
+      "desc": "Arxivdagi asosiy qoidalarni oʻqib chiqing.",
+      "pts": 10,
+      "to": [
+        "54af095bec5795950d72e3b5c0fc73fce98cc6faef0696fd31b1941faf80dfb6"
+      ]
+    }
+  ],
+  "agents": [
+    {
+      "h": "54af095bec5795950d72e3b5c0fc73fce98cc6faef0696fd31b1941faf80dfb6",
+      "name": "Test agent",
+      "rank": "L-1",
+      "done": []
+    }
+  ]
+}

@@ -308,6 +308,7 @@ summary{font:700 12px Inter,system-ui,sans-serif;letter-spacing:.4px;min-height:
 @media(max-width:560px){header b::after{display:none}header .ses{display:none}main{padding:16px 12px 112px}.portal-layout{margin:16px auto 32px;padding:0 12px;gap:14px}.portal-hero{min-height:440px;padding:22px;border-radius:18px}.hero-title{font-size:42px;letter-spacing:-1.8px}.hero-orbit{width:180px;top:18%;right:-6%}.hero-metrics{gap:6px}.hero-metric{padding:10px 8px}.hero-metric b{font-size:15px}.hero-metric span{font-size:7px}.portal-layout>.box{padding:22px 18px}.adm .tabs{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.adm .tabs .chip{white-space:normal;min-height:44px}.card{padding:14px;border-radius:12px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){.portal-hero::before,.hero-orbit,.live-pill i{animation:none!important}.card:hover{transform:none}}
 
+ .doc-viewer{position:fixed;inset:0;z-index:50;background:#050505;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);}.doc-viewer-head{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--ac);background:var(--cd)}.doc-viewer-head b{font-size:13px;color:var(--ac);overflow-wrap:anywhere}.doc-viewer-note{font-size:10px;letter-spacing:.6px;color:var(--mu);padding:0 14px}.doc-viewer-frame{width:100%;flex:1;min-height:0;border:0;background:#222;user-select:none;-webkit-user-select:none}
 </style>
 <meta name="theme-color" content="#000000">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
@@ -500,7 +501,7 @@ b.adminRpc=async(name,args={})=>{if(!on||!b.tok)throw new Error('Administrator s
   const r=await fetch(C.url+'/functions/v1/agent-document-url',{method:'POST',headers:hd(),body:JSON.stringify({agent_code:agentCode,document_id:documentId})});
   const raw=await r.text();let data;try{data=raw?JSON.parse(raw):{}}catch{data={}};
   if(!r.ok||!data.url)throw new Error(data.error||'Hujjat havolasini yaratib boʻlmadi.');
-  return data.url;
+  return data;
  };
  return b})();
 </script>
@@ -745,7 +746,7 @@ async function refreshChatNotifications(){
  }catch(err){console.warn('Chat bildirishnomasi yuklanmadi:',err.message)}
  if(previous!==V.chatNoticeCount&&document.getElementById('app')&&(V.role==='agent'||V.role==='admin'))R();
 }
-function R(){const a=S.agents.find(x=>x.h===V.agent);$('#app').innerHTML=V.role==='admin'?admin():(V.role==='agent'&&a)?agent(a):login();if(V.chatNoticeCount>0&&(V.role==='admin'||V.role==='agent')){const adminMode=V.role==='admin';const label=adminMode?'Agentlardan '+V.chatNoticeCount+' ta yangi xabar'+(V.chatNoticeAgents?' · '+V.chatNoticeAgents+' ta agent':''):'Sizda '+V.chatNoticeCount+' ta yangi xabar (admin yoki boshqa agentdan)';$('#app')?.insertAdjacentHTML('afterbegin','<div class="chat-notify" role="status"><span class="chat-notify-icon">✉</span><span><b>YANGI XABAR!</b><small>'+esc(label)+'</small></span><button class="b" data-act="openChatNotifications">'+(adminMode?'YOZISHMALARNI OCHISH':'XABARLARNI OCHISH')+' ▸</button></div>')}}
+function R(){const a=S.agents.find(x=>x.h===V.agent);$('#app').innerHTML=V.role==='admin'?admin():(V.role==='agent'&&a)?agent(a):login();if(V.docViewer&&V.role==='agent')$('#app')?.insertAdjacentHTML('beforeend',`<div class="doc-viewer" role="dialog" aria-modal="true" aria-label="Maxfiy hujjat"><div class="doc-viewer-head"><b>${esc(V.docViewer.title)}</b><button class="chip" data-act="closeDoc">YOPISH ✕</button></div><p class="doc-viewer-note">FAQAT KOʻRISH REJIMI · HUJJATNI YUKLAB OLISH TUGMASI OʻCHIRILGAN</p><iframe class="doc-viewer-frame" src="${esc(V.docViewer.url)}#toolbar=0&navpanes=0&scrollbar=1" title="Maxfiy hujjat" referrerpolicy="no-referrer" oncontextmenu="return false"></iframe></div>`);if(V.chatNoticeCount>0&&(V.role==='admin'||V.role==='agent')){const adminMode=V.role==='admin';const label=adminMode?'Agentlardan '+V.chatNoticeCount+' ta yangi xabar'+(V.chatNoticeAgents?' · '+V.chatNoticeAgents+' ta agent':''):'Sizda '+V.chatNoticeCount+' ta yangi xabar (admin yoki boshqa agentdan)';$('#app')?.insertAdjacentHTML('afterbegin','<div class="chat-notify" role="status"><span class="chat-notify-icon">✉</span><span><b>YANGI XABAR!</b><small>'+esc(label)+'</small></span><button class="b" data-act="openChatNotifications">'+(adminMode?'YOZISHMALARNI OCHISH':'XABARLARNI OCHISH')+' ▸</button></div>')}}
 const dirty=()=>{V.dirty=true;$('#save')?.classList.add('d')};
 async function save(){
   if(BE.on&&BE.tok){const r=await BE.save(S);if(r.ok){V.dirty=false;V.msg='Saqlandi. Oʻzgarishlar saytda darhol koʻrinadi.';BE.stats()}else V.msg=r.err;return R()}
@@ -776,10 +777,10 @@ document.addEventListener('click',async e=>{
   else if(k==='agentTab'){V.agentTab=t.dataset.k;if(V.agentTab==='contact'){try{await loadAgentChat();await refreshChatNotifications()}catch(err){V.amsg='Chat yuklanmadi: '+err.message}}else{await loadAgentData(S.agents.find(x=>x.h===V.agent));markAgentSectionSeen(V.agentTab);if(V.agentTab==='agents'&&V.peerId){try{await loadAgentPeerChat()}catch(err){V.amsg=err.message}}}}
   else if(k==='agentRefresh'){const ag=S.agents.find(x=>x.h===V.agent);if(ag){await loadAgentData(ag);V.msg=V.agentDataErrors?.length?'Yangilandi, lekin ayrim boʻlimlar yuklanmadi: '+V.agentDataErrors.join(' | '):'Agent maʼlumotlari yangilandi.'}}
   else if(k==='openDoc'){
-    const ag=S.agents.find(x=>x.h===V.agent),win=window.open('about:blank','_blank');
-    try{if(!ag)throw new Error('Agent seansi topilmadi.');const url=await BE.documentUrl(ag.h,id);if(win)win.location.href=url;else V.amsg='Brauzer yangi oynani blokladi. Qayta urinib koʻring.'}
-    catch(err){if(win)win.close();V.amsg='Hujjatni ochishda xato: '+err.message}
+    try{const ag=S.agents.find(x=>x.h===V.agent);if(!ag)throw new Error('Agent seansi topilmadi.');const doc=await BE.documentUrl(ag.h,id);V.docViewer={url:doc.url,title:doc.title||'MAXFIY HUJJAT'};R();}
+    catch(err){V.amsg='Hujjatni ochishda xato: '+err.message;R()}
   }
+  else if(k==='closeDoc'){V.docViewer=null;R()}
   else if(k==='sendAgentChat'){const body=$('#agent-chat-message')?.value.trim()||'',a=S.agents.find(x=>x.h===V.agent);if(!body)V.amsg='Xabar matnini kiriting.';else{try{await BE.rpc('scp_chat_send',{p_agent_code:a.h,p_message:body});await loadAgentChat();await refreshChatNotifications();V.amsg='Xabar yuborildi.'}catch(err){V.amsg='Xabar yuborilmadi: '+err.message}}}
    else if(k==='refreshAgentChat'){try{await loadAgentChat();await refreshChatNotifications();V.amsg='Yozishma yangilandi.'}catch(err){V.amsg=err.message}}
    else if(k==='openAdminChat'){V.chatAgentId=id;try{await loadAdminChat();await refreshChatNotifications()}catch(err){V.msg='Yozishma ochilmadi: '+err.message}}

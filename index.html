@@ -136,6 +136,58 @@ details.card::after{content:"CLASSIFIED";position:absolute;right:-6px;top:12px;t
  .adm .tabs{flex-direction:column;overflow:visible;top:70px;grid-row:1/8;padding:0}
  .adm>*:not(.tabs){grid-column:2}
 }
+
+
+/* SURVEILLANCE // visual redesign only. Existing HTML content, data and JavaScript remain unchanged. */
+:root{--bg:#080b0e;--cd:#10161b;--tx:#e8edf0;--mu:#8e9ba4;--ln:#26343d;--ac:#c72b35;--wn:#e05b62;--rd:#ff4652}
+body{background:radial-gradient(ellipse at 50% -18%,#1a252d 0,#0a0e12 48%,#07090c 100%) fixed;color:var(--tx);font-family:"IBM Plex Mono","Courier New",monospace;letter-spacing:.1px}
+body::after{background:repeating-linear-gradient(0deg,rgba(150,190,205,.025) 0 1px,transparent 1px 4px);opacity:.55}
+.clsbar{background:#9e2029;color:#fff;letter-spacing:2.2px;border-bottom:1px solid #ed5962;text-shadow:0 1px 2px #000}
+header{background:linear-gradient(180deg,#172129,#0e1419);border-bottom:1px solid #344650;box-shadow:0 8px 24px #0008;padding:13px 18px}
+header b{color:#f05a63;letter-spacing:1.8px;text-transform:uppercase}
+header b::after{content:"  /  SURVEILLANCE NETWORK";font-size:9px;color:#81939e;letter-spacing:1.2px}
+main{max-width:1040px;padding:18px 18px 110px}
+#app{position:relative;isolation:isolate}
+#app::before{content:"LIVE MONITORING  •  FOUNDATION SECURITY GRID";position:fixed;top:calc(env(safe-area-inset-top,0px) + 86px);right:18px;z-index:-1;color:#b8d0dc;font-size:9px;letter-spacing:2px;opacity:.10;pointer-events:none}
+.box{max-width:470px;margin:9vh auto 0;padding:28px 26px;border:1px solid #40515b;border-left:4px solid var(--rd);background:linear-gradient(145deg,#172129f2,#0c1116f5);box-shadow:0 18px 55px #0009, inset 0 1px #ffffff0c;border-radius:3px}
+.box::before,.box::after{border-color:#ed4b56}
+.box h1{color:#f05a63;font-size:22px;letter-spacing:2px;text-shadow:0 0 18px #e53b4933}
+.term{color:#9aabb5;border-color:#344650}
+.stamp{border-color:#e34b56;color:#ff6870;letter-spacing:1.5px;background:#9d1f2914}
+label{color:#a8b7c0;font-size:11px;letter-spacing:1.5px}
+input:not([type=checkbox]),textarea{background:#080d11;border:1px solid #344650;border-radius:2px;color:#f1f5f7;padding:11px 12px}
+input:focus,textarea:focus{outline:1px solid #ed5962;box-shadow:0 0 0 3px #d83a461c}
+.b{background:linear-gradient(180deg,#d23b46,#a51f2a);border:1px solid #ef6570;border-radius:2px;box-shadow:0 5px 14px #0005;color:#fff;letter-spacing:1.4px}
+.b.r{background:#111a20;color:#f07880;border-color:#94414a}
+.out,.chip{background:#111a20;border:1px solid #354650;border-radius:2px;color:#c9d4da}
+.chip.on{background:#a92530;border-color:#e6535e;color:white}
+.tabs{background:#0b1116eF;border-bottom:1px solid #344650;padding:10px 0;backdrop-filter:blur(10px)}
+.nav a{background:#111a20;border-color:#354650;border-radius:2px}
+.nav a:hover{background:#1a252d;border-color:#d64a55;color:#ff747c}
+h2{color:#f06a72;border-bottom:1px solid #45545d;letter-spacing:1.8px;text-transform:uppercase;padding-bottom:8px}
+.card{position:relative;background:linear-gradient(135deg,#172129,#10161b 70%);border:1px solid #2d3d46;border-left:3px solid #c73540;border-radius:3px;padding:14px 15px;box-shadow:0 7px 20px #0003}
+.card::before{content:"CAM / SECURE RECORD";display:block;margin-bottom:7px;color:#71838e;font-size:9px;letter-spacing:1.6px}
+.card:hover{background:linear-gradient(135deg,#1c2a33,#11191f);border-color:#526671;transform:translateY(-2px)}
+.card.ok{border-left-color:#718b7e}
+.card.ok::before{content:"RECORD / VERIFIED"}
+.stats{gap:10px}
+.stats div{background:linear-gradient(145deg,#18232a,#0d1419);border:1px solid #344650;border-top:2px solid #c73540;border-radius:3px;padding:14px 10px}
+.stats b{color:#ff626b;text-shadow:0 0 16px #e43b4933}
+.stats span{color:#9aabb5;letter-spacing:1px}
+.prof{background:linear-gradient(110deg,#1b2830,#0e151a);border:1px solid #354650;border-left:4px solid #d6424d;border-radius:3px}
+.av{background:#0b1116;border-color:#d84a55;color:#ff6870;border-radius:2px}
+.ses,.ok{color:#78c89a}
+.notice,.warn{background:#35171b;border-color:#a83b45;color:#ff858b;border-radius:2px}
+.tag,.lv{background:#35171b;border-color:#b83d48;color:#ff7b83;border-radius:2px}
+#save{background:linear-gradient(180deg,#121b21,#0b1014);border-top:1px solid #40515b;box-shadow:0 -8px 25px #0007;backdrop-filter:blur(10px)}
+.pic{border-color:#40515b;border-radius:3px}
+#boot{background:radial-gradient(ellipse at center,#17242b,#05080a 70%);color:#ff6570}
+#boot .bar{background:#35171b}#boot .bar i{background:#ed4c58}
+#app.view-in>*{animation:viewin .28s ease both}
+@media(min-width:900px){main.adm{max-width:1180px;grid-template-columns:220px 1fr;gap:0 30px}.adm .tabs{background:linear-gradient(180deg,#121b21,#0b1116);border:1px solid #2d3d46;border-radius:3px;padding:10px;box-shadow:0 8px 24px #0004}.adm .tabs .chip{width:100%;text-align:left}}
+@media(max-width:600px){main{padding:12px 12px 105px}.box{margin:7vh auto 0;padding:22px 17px}.tabs{top:calc(env(safe-area-inset-top,0px) + 52px)}header{padding:11px 13px}header b::after{display:none}.card{padding:12px}}
+@media(prefers-reduced-motion:reduce){.card:hover{transform:none}}
+
 </style>
 <meta name="theme-color" content="#000000">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>

@@ -981,5 +981,38 @@ body:after{opacity:.035!important}
 }
 </style>
 
+
+<style id="sfr-creator-signature-style">
+#sfr-creator-signature{
+ position:relative;z-index:31;display:flex;flex-direction:column;align-items:center;
+ justify-content:center;gap:9px;width:min(520px,calc(100% - 28px));margin:28px auto 24px;
+ padding:18px 18px 15px;border:1px solid #64717b;border-top:2px solid #aeb9c1;
+ border-radius:8px;background:linear-gradient(145deg,#f0eee8,#d9d6ce);
+ box-shadow:0 12px 34px #0008;color:#18212a;text-align:center;
+}
+#sfr-creator-signature .sfr-label{font:700 10px/1.4 "IBM Plex Mono",monospace;letter-spacing:3px;color:#343c43}
+#sfr-creator-signature img{display:block;width:min(330px,90%);height:auto;max-height:145px;object-fit:contain;mix-blend-mode:multiply}
+#sfr-creator-signature .sfr-name{font:700 13px/1.4 "IBM Plex Mono",monospace;letter-spacing:4px;color:#202830}
+#sfr-creator-signature .sfr-rule{width:100%;height:1px;background:linear-gradient(90deg,transparent,#7e8588,transparent)}
+@media(max-width:480px){#sfr-creator-signature{margin:22px auto 18px;padding:15px 12px}#sfr-creator-signature img{width:min(290px,94%);max-height:125px}}
+</style>
+
+
+<script id="sfr-creator-signature-mount">
+(function(){
+ function mount(){
+  const app=document.getElementById('app');
+  if(!app||document.getElementById('sfr-creator-signature'))return;
+  const footer=document.createElement('footer');
+  footer.id='sfr-creator-signature';
+  footer.setAttribute('aria-label','Sayt yaratuvchisi');
+  footer.innerHTML='<div class="sfr-label">YARATUVCHI</div><div class="sfr-rule"></div><img src="sfr-signature.png?v=20261221-1" alt="SFR muallif imzosi"><div class="sfr-rule"></div><div class="sfr-name">SFR</div>';
+  app.insertAdjacentElement('afterend',footer);
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});
+ else mount();
+})();
+</script>
+
 </body>
 </html>

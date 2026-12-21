@@ -45,16 +45,9 @@
       "desc": "Arxivdagi asosiy qoidalarni oʻqib chiqing.",
       "pts": 10,
       "to": [
-        "54af095bec5795950d72e3b5c0fc73fce98cc6faef0696fd31b1941faf80dfb6"
+        "8dd3019f-6a91-44b1-8447-1408a703a55a"
       ]
     }
   ],
-  "agents": [
-    {
-      "h": "54af095bec5795950d72e3b5c0fc73fce98cc6faef0696fd31b1941faf80dfb6",
-      "name": "Test agent",
-      "rank": "L-1",
-      "done": []
-    }
-  ]
+  "agents": []
 }

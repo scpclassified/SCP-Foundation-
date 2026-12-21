@@ -272,6 +272,14 @@ b.out=()=>{b.tok=b.uid=null;try{sessionStorage.removeItem('scp_tok')}catch{}};
   if(!r.ok)throw new Error('HTTP '+r.status+' — '+(data?.message||data?.hint||raw||'Soʻrov bajarilmadi'));
   return data;
  };
+ // Agentlar uchun faqat RLS ruxsat bergan eʼlon qilingan maʼlumotlarni oʻqish.
+ b.publicApi=async(table,query='select=*')=>{
+  if(!on)return [];
+  const r=await fetch(C.url+'/rest/v1/'+table+(query?'?'+query:''),{headers:hd()});
+  const raw=await r.text();let data;try{data=raw?JSON.parse(raw):[]}catch{data=raw}
+  if(!r.ok)throw new Error('HTTP '+r.status+' — '+(data?.message||data?.hint||raw||'Soʻrov bajarilmadi'));
+  return data;
+ };
  return b})();
 </script>
 <script>
@@ -327,7 +335,34 @@ function missionList(a,ms){
     return `<div class="card"><b>${i+1}-bosqich: ${esc(m.title)}</b> <span class="tag">${esc(m.pts)} BALL</span><p class="pre">${esc(m.desc)}</p>${pic(m.img)}${form}</div>`}).join('')}
 const hdr=l=>`<header>${I.eye}<b>${esc(S.site.title)} · ${l}</b><span class="ses">● ULANISH XAVFSIZ</span><button class="out" data-act="out">Chiqish</button></header>`;
 const login=()=>`<div class="box"><div class="term">&gt; SCP://XAVFSIZ-TERMINAL<br>&gt; ULANISH: SHIFRLANGAN<br>&gt; HOLAT: KUTILMOQDA</div><span class="stamp">${V.adm?'ADMINISTRATOR':'MAXFIY'}</span><h1>${esc(S.site.title)}</h1><p class="mu">${esc(S.site.motto)}</p>${V.adm&&BE.on?'<label>ADMIN EMAIL</label><input id="em" type="email" autocomplete="username" placeholder="email">':''}<label>${I.lock}${V.adm?'ADMIN PAROLI':'AGENT KODI'}</label><input id="in" type="password" autocomplete="off" placeholder="••••••••"><p class="rd">${esc(V.msg)}</p><div class="warn">${I.warn}<span>Ruxsatsiz kirish urinishlari qayd etiladi.</span></div><button class="b" data-act="${V.adm?'ladm':'login'}">KIRISH ▸</button><p><a href="#" class="mu sm" data-act="adm">${V.adm?'◂ Agent sifatida kirish':'Administrator'}</a></p></div>`;
-const agent=a=>{const ms=S.missions.filter(m=>m.to.includes(a.h));return hdr('AGENT '+esc(a.name)+' [L-'+lvl(a)+']')+`<main><div class="prof"><div class="av">${esc(a.name.slice(0,1).toUpperCase())}</div><div><div class="mu sm">AGENT ID</div><b>SCP-${a.h.slice(0,8).toUpperCase()}</b><div class="sm">${esc(a.name)} · <span class="rd">L-${lvl(a)}</span> · <span class="ok">FAOL</span></div></div></div><nav class="nav"><a href="#vz">VAZIFALAR</a><a href="#ar">ARXIV</a></nav><div class="notice">${esc(S.site.notice)}</div><div class="stats"><div><b>${pts(a)}</b><span>BALL</span></div><div><b>${ms.filter(m=>doneOf(a).includes(m.id)).length}/${ms.length}</b><span>VAZIFALAR</span></div></div><p class="mu sm">${nextTxt(a)}</p><h2 id="vz">▌ VAZIFALAR</h2>${V.amsg?`<div class="notice">${esc(V.amsg)}</div>`:''}${missionList(a,ms)}<h2 id="ar">▌ ARXIV BOʻLIMLARI</h2>${S.sections.map((s,i)=>`<details class="card"><summary>${I.doc}${esc(s.title)}<span class="dn">ARX-${String(i+1).padStart(3,"0")}</span><span class="lv">MAXFIY</span></summary><p class="pre">${rd(s.body)}</p>${pic(s.img)}</details>`).join('')||'<p class="mu">Boʻlimlar yoʻq.</p>'}</main>`};
+const agent=a=>{
+ const ms=S.missions.filter(m=>m.to.includes(a.h)),d=V.agentData||{},tab=V.agentTab||'home';
+ const nav=[['home','UMUMIY'],['profile','PROFIL'],['tasks','VAZIFALAR'],['scp','SCP BAZASI'],['docs','HUJJATLAR'],['ops','OPERATSIYALAR'],['media','MEDIA'],['archive','ARXIV']];
+ const panel=(key,label,body)=>tab===key?`<section class="card"><h2>▌ ${label}</h2>${body}</section>`:'';
+ const profile=d.profile||{};
+ const scps=(d.scp||[]).map(x=>`<article class="card"><div class="row"><b>${esc(x.item_number)} — ${esc(x.title)}</b><span class="tag">${esc(x.object_class)} · ${esc(x.risk_level)}</span></div><p class="pre">${esc(x.summary||'')}</p>${x.primary_image?pic(x.primary_image):''}<details><summary>TOʻLIQ MAʼLUMOT</summary><p class="pre">${esc(x.containment_procedure||'')}</p><p class="pre">${esc(x.description||'')}</p><p class="pre">${esc(x.history||'')}</p></details></article>`).join('')||'<p class="mu">Hozircha eʼlon qilingan SCP yozuvi yoʻq.</p>';
+ const docs=(d.docs||[]).map(x=>`<article class="card"><b>${esc(x.title)}</b><span class="tag">${esc(x.document_code||'KODSIZ')} · ${esc(x.classification)}</span><p class="pre">${esc(x.description||'')}</p>${x.storage_path?`<p class="mu sm">Fayl: ${esc(x.storage_path)} (maxfiy Storage fayli)</p>`:''}</article>`).join('')||'<p class="mu">Hozircha eʼlon qilingan hujjat yoʻq.</p>';
+ const ops=(d.ops||[]).map(x=>`<article class="card"><div class="row"><b>${esc(x.operation_code||'OP')} — ${esc(x.title)}</b><span class="tag">${esc(x.difficulty)} · +${esc(x.reward_points)} BALL</span></div><p class="pre">${esc(x.description||'')}</p></article>`).join('')||'<p class="mu">Hozircha faol operatsiya yoʻq.</p>';
+ const media=(d.media||[]).map(x=>`<article class="card"><b>${esc(x.title)}</b><p class="pre">${esc(x.description||'')}</p>${x.public_url?pic(x.public_url):`<span class="mu sm">${esc(x.category||'Media')}</span>`}</article>`).join('')||'<p class="mu">Hozircha media yoʻq.</p>';
+ const archive=S.sections.map((x,i)=>`<details class="card"><summary>${I.doc}${esc(x.title)}<span class="dn">ARX-${String(i+1).padStart(3,'0')}</span><span class="lv">MAXFIY</span></summary><p class="pre">${rd(x.body)}</p>${pic(x.img)}</details>`).join('')||'<p class="mu">Boʻlimlar yoʻq.</p>';
+ const taskBody=`<div class="stats"><div><b>${pts(a)}</b><span>BALL</span></div><div><b>${ms.filter(m=>doneOf(a).includes(m.id)).length}/${ms.length}</b><span>VAZIFALAR</span></div></div><p class="mu sm">${nextTxt(a)}</p>${V.amsg?`<div class="notice">${esc(V.amsg)}</div>`:''}${missionList(a,ms)}`;
+ const home=`<div class="notice">${esc(S.site.notice)}</div><div class="stats"><div><b>${pts(a)}</b><span>BALL</span></div><div><b>${ms.length}</b><span>TOPSHIRIQ</span></div><div><b>${(d.scp||[]).length}</b><span>SCP YOZUVLARI</span></div><div><b>${(d.ops||[]).length}</b><span>FAOL OPERATSIYA</span></div></div><p class="mu sm">Tizimdagi barcha agent panellari ushbu kabinetda mavjud. Maxfiy materiallar faqat eʼlon qilingan yozuvlar va bazadagi ruxsatlar asosida koʻrsatiladi.</p>`;
+ return hdr('AGENT '+esc(a.name)+' [L-'+lvl(a)+']')+`<main><div class="prof"><div class="av">${esc((profile.alias||a.name).slice(0,1).toUpperCase())}</div><div><div class="mu sm">AGENT ID</div><b>SCP-${a.h.slice(0,8).toUpperCase()}</b><div class="sm">${esc(profile.alias||a.name)} · <span class="rd">${esc(profile.agent_level||('L-'+lvl(a)))}</span> · <span class="ok">${esc(profile.status||'FAOL')}</span></div>${profile.position?`<div class="sm">${esc(profile.position)}</div>`:''}</div></div><nav class="nav">${nav.map(([k,n])=>`<a href="#${k}" data-act="agentTab" data-k="${k}" class="${tab===k?'on':''}">${n}</a>`).join('')}</nav>${panel('home','UMUMIY HOLAT',home)}${panel('profile','SHAXSIY PROFIL',`<div class="stats"><div><b>${esc(profile.agent_level||('L-'+lvl(a)))}</b><span>DARAJA</span></div><div><b>${pts(a)}</b><span>BALL</span></div></div><p><b>Ism / taxallus:</b> ${esc(profile.alias||a.name)}</p><p><b>Lavozim:</b> ${esc(profile.position||'Agent')}</p><p><b>Holat:</b> ${esc(profile.status||'FAOL')}</p><p class="pre">${esc(profile.bio||'Profil tavsifi kiritilmagan.')}</p>`)}${panel('tasks','VAZIFALAR',taskBody)}${panel('scp','SCP OBYEKTLARI BAZASI',scps)}${panel('docs','MAXFIY HUJJATLAR',docs)}${panel('ops','OPERATSIYALAR',ops)}${panel('media','MEDIA KUTUBXONASI',media)}${panel('archive','ARXIV BOʻLIMLARI',archive)}<p class="mu sm">SCP Foundation · Agent terminali</p></main>`;
+};
+async function loadAgentData(a){
+ V.agentData={profile:null,scp:[],docs:[],ops:[],media:[]};
+ if(!BE.on)return;
+ const safe=async(fn)=>{try{return await fn()}catch(e){console.warn('Agent modul yuklanmadi:',e.message);return []}};
+ const [profiles,scp,docs,ops,media]=await Promise.all([
+  safe(()=>BE.publicApi('agent_profiles','select=*&agent_code=eq.'+encodeURIComponent(a.h)+'&status=eq.active&limit=1')),
+  safe(()=>BE.publicApi('scp_records','select=*&is_published=eq.true&order=item_number.asc')),
+  safe(()=>BE.publicApi('archive_documents','select=*&is_published=eq.true&order=created_at.desc')),
+  safe(()=>BE.publicApi('operations','select=*&is_active=eq.true&order=created_at.desc')),
+  safe(()=>BE.publicApi('media_library','select=*&order=created_at.desc'))
+ ]);
+ V.agentData={profile:profiles[0]||null,scp,docs,ops,media};
+}
+
 const MOD={scp:{table:'scp_records',rows:[],label:'SCP OBYEKTLARI'},docs:{table:'archive_documents',rows:[],label:'MAXFIY HUJJATLAR'},media:{table:'media_library',rows:[],label:'MEDIA KUTUBXONASI'},profiles:{table:'agent_profiles',rows:[],label:'AGENT PROFILLARI'},ops:{table:'operations',rows:[],label:'OPERATSIYALAR'},subs:{table:'operation_submissions',rows:[],label:'YUBORILGAN JAVOBLAR'},audit:{table:'admin_audit',rows:[],label:'ADMIN AUDIT'}};
 const modLoad=async k=>{const m=MOD[k];if(!m)throw new Error('Modul topilmadi');m.rows=await BE.api(m.table,'GET',null, k==='subs'?'select=*&order=submitted_at.desc&limit=100':'select=*&order=created_at.desc&limit=100');return m.rows};
 const modCard=(k,x)=>{
@@ -403,9 +438,10 @@ document.addEventListener('click',async e=>{
   const t=e.target.closest('[data-act]');if(!t)return;e.preventDefault();
   const k=t.dataset.act,id=t.dataset.id;V.msg='';V.amsg='';
   if(k==='adm')V.adm=!V.adm;
-  else if(k==='login'){const h=await hash($('#in').value);if(S.agents.some(a=>a.h===h)){V.role='agent';V.agent=h;keep()}else V.msg='ACCESS DENIED — kod notoʻgʻri'}
+  else if(k==='login'){const h=await hash($('#in').value);if(S.agents.some(a=>a.h===h)){V.role='agent';V.agent=h;V.agentTab='home';await loadAgentData(S.agents.find(a=>a.h===h));keep()}else V.msg='ACCESS DENIED — kod notoʻgʻri'}
   else if(k==='ladm'){if(BE.on){const r=await BE.login($('#em').value.trim(),$('#in').value);if(r.ok){V.role='admin';keep()}else V.msg=r.err}else if(await hash($('#in').value)===AH){V.role='admin';keep()}else V.msg='ACCESS DENIED — parol notoʻgʻri'}
-  else if(k==='out'){BE.out();V.role=V.agent=null;V.adm=false;keep()}
+  else if(k==='out'){BE.out();V.role=V.agent=null;V.adm=false;V.agentData=null;keep()}
+  else if(k==='agentTab'){V.agentTab=t.dataset.k;}
   else if(k==='tab'){V.tab=t.dataset.k;if(MOD[V.tab]){try{await modLoad(V.tab)}catch(err){V.msg=err.message}}}
   else if(k==='modrefresh'){try{await modLoad(t.dataset.mod);V.msg='Roʻyxat yangilandi.'}catch(err){V.msg=err.message}}
   else if(k==='modadd'||k==='moddel'||k==='modedit'){try{await modAction(t.dataset.mod,k==='modadd'?'add':k==='moddel'?'delete':'edit',id)}catch(err){V.msg=err.message}}
@@ -421,7 +457,7 @@ document.addEventListener('click',async e=>{
   else if(k==='delsec'){S.sections=S.sections.filter(s=>s.id!==id);dirty()}
   else if(k==='addag'){const n=$('#nn').value.trim(),c=$('#nc').value.trim();
     if(!n||!c)V.msg='Ism va kodni kiriting.';
-    else{const h=await hash(c);if(S.agents.some(a=>a.h===h))V.msg='Bu kod band.';else{S.agents.push({h,name:n,rank:$('#nr').value.trim()||'L-1',done:[]});V.msg='Agent qoʻshildi. Kodi: '+c.toUpperCase()+' (eslab qoling, qayta koʻrsatilmaydi). Saqlashni unutmang.';dirty()}}}
+    else{const h=await hash(c);if(S.agents.some(a=>a.h===h))V.msg='Bu kod band.';else{const rank=$('#nr').value.trim()||'L-1';S.agents.push({h,name:n,rank,done:[]});if(BE.on&&BE.tok){try{await BE.api('agent_profiles','POST',{agent_code:h,alias:n,agent_level:rank,position:'Agent',status:'active',bio:''},'');V.msg='Agent qoʻshildi va profili bogʻlandi. Kodi: '+c.toUpperCase()+' (eslab qoling).'}catch(err){V.msg='Agent qoʻshildi, lekin Supabase profiliga avtomatik bogʻlanmadi: '+err.message+'; JSON saqlashni unutmang.'}}else V.msg='Agent qoʻshildi. Kodi: '+c.toUpperCase()+' (eslab qoling, qayta koʻrsatilmaydi). Supabase profilini ulash uchun admin seansi kerak.';dirty()}}}
   else if(k==='delag'){S.agents=S.agents.filter(a=>a.h!==id);S.missions.forEach(m=>m.to=m.to.filter(h=>h!==id));dirty()}
   else if(k==='addm'){const t1=$('#mt').value.trim();if(!t1)V.msg='Sarlavha kiriting.';else{const mid='m'+uid(),av=$('#ma').value.trim();S.missions.push({id:mid,title:t1,desc:$('#md').value,pts:+$('#mp').value||0,to:[],ah:av?await Promise.all(av.split('|').map(x=>hash(mid+'|'+x.trim().replace(/\s+/g,' ')))):[]});dirty()}}
   else if(k==='delm'){S.missions=S.missions.filter(m=>m.id!==id);S.agents.forEach(a=>a.done=a.done.filter(i=>i!==id));dirty()}
@@ -440,7 +476,7 @@ document.addEventListener('change',async e=>{const d=e.target.dataset,c=e.target
   if(d.as){const m=S.missions.find(x=>x.id===d.as);m.to=m.to.filter(h=>h!==d.a);if(c)m.to.push(d.a);dirty()}
   if(d.dn){const a=S.agents.find(x=>x.h===d.a);a.done=a.done.filter(i=>i!==d.dn);if(c)a.done.push(d.dn);dirty()}});
 document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;if(e.target.id==='in')$('.box .b').click();else if(e.target.dataset.ansin)e.target.closest('.card').querySelector('[data-act=submit]').click()});
-BE.load().then(j=>{S=j;if(V.role==='admin'&&BE.on&&!BE.tok)V.role=null;if(BE.on)BE.hit();R()}).catch(()=>{$('#app').innerHTML='<main><p class="rd">data.json yuklanmadi. Saytni GitHub Pages orqali oching.</p></main>'});
+BE.load().then(async j=>{S=j;if(V.role==='admin'&&BE.on&&!BE.tok)V.role=null;if(BE.on)BE.hit();if(V.role==='agent'){const a=S.agents.find(x=>x.h===V.agent);if(a)await loadAgentData(a)}R()}).catch(()=>{$('#app').innerHTML='<main><p class="rd">data.json yuklanmadi. Saytni GitHub Pages orqali oching.</p></main>'});
 </script>
 <script>
 /* SECRET FILES — vizual qatlam. Sayt mantiqiga (app.js) tegmaydi. */

@@ -47,7 +47,37 @@ summary{cursor:pointer;font-weight:700}
 #save.d .b::after{content:" ●";color:var(--wn)}
 .pic{display:block;max-width:100%;height:auto;margin-top:10px;border:1px solid var(--ln)}
 .qr svg{width:100%;height:auto;display:block}
+/* SECRET FILES — 1-bosqich: faqat vizual qatlam, mantiqqa tegmaydi */
+body{background:radial-gradient(ellipse at 50% -10%,#1d0508 0,#000 55%) fixed}
+.clsbar{background:var(--ac);color:#fff;font-size:11px;font-weight:700;letter-spacing:3px;text-align:center;padding:3px 8px}
+header{background:linear-gradient(#141414,#0b0b0b)}
+header b::before{content:"";display:inline-block;width:8px;height:8px;background:var(--rd);margin-right:8px;animation:pulse 1.6s infinite}
+.box{border-width:1px 1px 1px 4px;background:linear-gradient(#121212,#0a0a0a)}
+.box h1::after{content:"_";animation:blink 1s steps(1) infinite}
+.stamp{animation:stamp .5s cubic-bezier(.2,1.6,.4,1) both}
+.card{transition:border-color .2s,transform .2s,background .2s}
+.card:hover{border-color:var(--ac);background:#111;transform:translateY(-1px)}
+.card.ok:hover{transform:none}
+.b,.out,.chip{transition:filter .15s,transform .1s,background .15s}
+.b:hover,.chip:hover,.out:hover{filter:brightness(1.2)}
+.b:active,.chip:active{transform:scale(.97)}
+a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--rd);outline-offset:2px}
+.b,.out,.chip,summary,input:not([type=checkbox]){min-height:44px}
+.b.r{min-height:40px}
+.redact{background:var(--tx);color:transparent;transition:.3s}.redact:hover{background:none;color:var(--tx)}
+h2{text-shadow:0 0 12px color-mix(in srgb,var(--ac) 40%,transparent)}
+#app.view-in>*{animation:viewin .35s ease both}
+#boot{position:fixed;inset:0;z-index:60;background:#000;color:var(--rd);display:flex;align-items:center;justify-content:center;font:13px/1.8 "Courier New",monospace;transition:opacity .4s}
+#boot.off{opacity:0;pointer-events:none}
+#boot pre{margin:0;padding:0 20px;white-space:pre-wrap}
+@keyframes blink{50%{opacity:0}}
+@keyframes pulse{50%{opacity:.25}}
+@keyframes stamp{from{opacity:0;transform:scale(2.2) rotate(-12deg)}to{opacity:1;transform:rotate(-3deg)}}
+@keyframes viewin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(max-width:480px){main{padding:6px 12px 100px}.stats b{font-size:20px}header b{font-size:12px}.tabs .chip{flex:1 1 40%}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<meta name="theme-color" content="#000000">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 </head>
 <body>
@@ -165,6 +195,26 @@ document.addEventListener('change',async e=>{const d=e.target.dataset,c=e.target
   if(d.dn){const a=S.agents.find(x=>x.h===d.a);a.done=a.done.filter(i=>i!==d.dn);if(c)a.done.push(d.dn);dirty()}});
 document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;if(e.target.id==='in')$('.box .b').click();else if(e.target.dataset.ansin)e.target.closest('.card').querySelector('[data-act=submit]').click()});
 fetch('data.json?t='+Date.now()).then(r=>r.json()).then(j=>{S=j;R()}).catch(()=>{$('#app').innerHTML='<main><p class="rd">data.json yuklanmadi. Saytni GitHub Pages orqali oching.</p></main>'});
+</script>
+<script>
+/* SECRET FILES — vizual qatlam. Sayt mantiqiga (app.js) tegmaydi. */
+(function(){
+  var app=document.getElementById('app');if(!app)return;
+  var bar=document.createElement('div');bar.className='clsbar';bar.textContent='TOP SECRET // MAXFIY // FAQAT RUXSAT ETILGANLAR UCHUN';
+  document.body.insertBefore(bar,document.body.firstChild);
+  var last='';
+  new MutationObserver(function(){
+    var h=app.querySelector('header b'),v=app.querySelector('.box')?'login':(h?h.textContent:'main');
+    if(v!==last){last=v;app.classList.remove('view-in');void app.offsetWidth;app.classList.add('view-in')}
+  }).observe(app,{childList:true});
+  var seen=false;try{seen=sessionStorage.getItem('scp_boot')}catch(e){}
+  if(seen||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  var b=document.createElement('div');b.id='boot';
+  b.innerHTML='<pre>SCP FOUNDATION // XAVFSIZ TARMOQ\nAloqa oʻrnatilmoqda...\nShifrlash kaliti tekshirilmoqda...\nRUXSAT TALAB QILINADI</pre>';
+  document.body.appendChild(b);
+  setTimeout(function(){b.classList.add('off');try{sessionStorage.setItem('scp_boot','1')}catch(e){}},1100);
+  setTimeout(function(){b.remove()},1700);
+})();
 </script>
 </body>
 </html>

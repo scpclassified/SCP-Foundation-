@@ -401,9 +401,10 @@ img,video{max-width:100%;height:auto}
 <script>
 /* Supabase qatlami (REST orqali). config.js boʻsh boʻlsa oʻchiq: sayt avvalgidek ishlaydi. */
 const BE=(()=>{
- const C=window.SCP_CFG||{},on=!!(C.url&&C.anonKey),b={on,tok:null,uid:null,vis:null};
- const hd=(t,x)=>({apikey:C.anonKey,Authorization:'Bearer '+(t||C.anonKey),'Content-Type':'application/json',...x});
- try{const k=JSON.parse(sessionStorage.getItem('scp_tok')||'null');if(k){b.tok=k.t;b.uid=k.u}}catch{}
+ const C=window.SCP_CFG||{},on=!!(C.url&&C.anonKey),b={on,tok:null,refreshTok:null,uid:null,vis:null};
+  const hd=(t,x)=>({apikey:C.anonKey,Authorization:'Bearer '+(t||C.anonKey),'Content-Type':'application/json',...x});
+  const saveSession=()=>{try{sessionStorage.setItem('scp_tok',JSON.stringify({t:b.tok,r:b.refreshTok,u:b.uid}))}catch{}};
+  try{const k=JSON.parse(sessionStorage.getItem('scp_tok')||'null');if(k){b.tok=k.t;b.refreshTok=k.r||null;b.uid=k.u}}catch{}
  b.load=async()=>{if(on){try{const r=await fetch(C.url+'/rest/v1/site_content?id=eq.1&select=data',{headers:hd()});if(r.ok){const j=await r.json();if(j[0]&&j[0].data)return j[0].data}}catch{}}
   return (await fetch('data.json?t='+Date.now())).json()};
  b.login=async(em,pw)=>{try{
@@ -425,14 +426,30 @@ const BE=(()=>{
   if(!Array.isArray(ad)||!ad.some(x=>String(x.user_id)===uid))
     return{err:'ACCESS DENIED — bu hisob admins jadvalida topilmadi. User ID mosligini tekshiring.'};
 
-  b.tok=j.access_token;b.uid=uid;
-  try{sessionStorage.setItem('scp_tok',JSON.stringify({t:b.tok,u:b.uid}))}catch{}
+  b.tok=j.access_token;b.refreshTok=j.refresh_token||null;b.uid=uid;saveSession();
   b.log('Admin tizimga kirdi');b.stats();return{ok:1}
  }catch(e){
   console.error('SCP admin login xatosi:',e);
   return{err:'Serverga ulanib boʻlmadi. Internet va Supabase sozlamalarini tekshiring.'}
  }};
-b.out=()=>{b.tok=b.uid=null;try{sessionStorage.removeItem('scp_tok')}catch{}};
+b.ensureAdminSession=async()=>{
+   if(!on||!b.tok)throw new Error('Administrator seansi topilmadi. Qayta kiring.');
+   const check=async(token)=>{const r=await fetch(C.url+'/auth/v1/user',{headers:hd(token)});if(!r.ok)return null;const u=await r.json().catch(()=>null);return u?.id?u:null};
+   let user=await check(b.tok);
+   if(!user&&b.refreshTok){
+    const rr=await fetch(C.url+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:hd(),body:JSON.stringify({refresh_token:b.refreshTok})});
+    const jj=await rr.json().catch(()=>({}));
+    if(rr.ok&&jj.access_token&&jj.user?.id){b.tok=jj.access_token;b.refreshTok=jj.refresh_token||b.refreshTok;b.uid=jj.user.id;saveSession();user=jj.user;}
+   }
+   if(!user)throw new Error('Admin seansi muddati tugagan. Administrator hisobidan qayta kiring.');
+   if(String(user.id)!==String(b.uid))throw new Error('Admin sessiya identifikatori mos kelmadi. Qayta kiring.');
+   const ar=await fetch(C.url+'/rest/v1/admins?select=user_id&user_id=eq.'+encodeURIComponent(user.id),{headers:hd(b.tok)});
+   if(!ar.ok)throw new Error('Admin huquqini tekshirishda HTTP '+ar.status+'.');
+   const rows=await ar.json().catch(()=>[]);
+   if(!Array.isArray(rows)||!rows.some(x=>String(x.user_id)===String(user.id)))throw new Error('Ushbu hisob admins jadvalida topilmadi.');
+   return b.tok;
+  };
+  b.out=()=>{b.tok=b.refreshTok=b.uid=null;try{sessionStorage.removeItem('scp_tok')}catch{}};
  b.save=async d=>{try{
   const safeData=JSON.parse(JSON.stringify(d));safeData.agents=[];safeData.missions=(safeData.missions||[]).map(m=>({...m,ah:[]}));
   const r=await fetch(C.url+'/rest/v1/site_content',{method:'POST',headers:hd(b.tok,{Prefer:'resolution=merge-duplicates'}),body:JSON.stringify({id:1,data:safeData,updated_at:new Date().toISOString(),updated_by:b.uid})});
@@ -470,7 +487,14 @@ b.out=()=>{b.tok=b.uid=null;try{sessionStorage.removeItem('scp_tok')}catch{}};
   if(!r.ok)throw new Error('HTTP '+r.status+' — '+(data?.message||data?.hint||raw||'RPC soʻrovi bajarilmadi'));
   return data;
  };
- b.agentRegistration=async(payload,adminMode=false)=>{const headers=hd(adminMode?b.tok:null);const r=await fetch(C.url+'/functions/v1/scp-agent-registration',{method:'POST',headers,body:JSON.stringify(payload)});const raw=await r.text();let data;try{data=raw?JSON.parse(raw):{}}catch{data={}}if(!r.ok||!data.ok)throw new Error(data.error||'Roʻyxatdan oʻtish amalga oshmadi.');return data};
+ b.agentRegistration=async(payload,adminMode=false)=>{
+   const token=adminMode?await b.ensureAdminSession():null;
+   const headers=hd(token);
+   const r=await fetch(C.url+'/functions/v1/scp-agent-registration',{method:'POST',headers,body:JSON.stringify(payload)});
+   const raw=await r.text();let data;try{data=raw?JSON.parse(raw):{}}catch{data={}}
+   if(!r.ok||!data.ok)throw new Error(data.error||('HTTP '+r.status+' — roʻyxatdan oʻtish amalga oshmadi.'));
+   return data;
+  };
  b.documentUrl=async(agentCode,documentId)=>{
   const r=await fetch(C.url+'/functions/v1/agent-document-url',{method:'POST',headers:hd(),body:JSON.stringify({agent_code:agentCode,document_id:documentId})});
   const raw=await r.text();let data;try{data=raw?JSON.parse(raw):{}}catch{data={}};

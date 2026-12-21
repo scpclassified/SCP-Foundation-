@@ -311,7 +311,7 @@ const doneOf=a=>[...new Set([...a.done,...loc(a)])];
 const pts=a=>S.missions.filter(m=>doneOf(a).includes(m.id)).reduce((s,m)=>s+(+m.pts||0),0);
 const LV=()=>(S.site.levels&&S.site.levels.length?S.site.levels:[0,20,50,100,200]);
 const lvl=a=>{const p=Math.max(pts(a),Number(a?.points)||0),L=LV();let c=0;L.forEach((t,i)=>{if(p>=t)c=i});const f=parseInt(String(a.rank).replace(/\D/g,''))||1;return Math.max(c+1,f)};
-const nextTxt=a=>{const L=LV(),l=lvl(a);return l>=L.length?'Eng yuqori daraja ✔':`Keyingi daraja (L-${l+1}) uchun yana ${Math.max(L[l]-pts(a),0)} ball kerak`};
+const nextTxt=a=>{const L=LV(),l=lvl(a),p=Math.max(pts(a),Number(a?.points)||0);return l>=L.length?'Eng yuqori daraja ✔':`Keyingi daraja (L-${l+1}) uchun yana ${Math.max(L[l]-p,0)} ball kerak`};
 const pic=u=>/^(https:\/\/|images\/|[\w.-]+\.(png|jpe?g|webp|gif)$)/i.test(u||'')?`<img class="pic" src="${esc(u)}" alt="" loading="lazy">`:'';
 async function upload(inp){
   const f=inp.files[0],d=inp.dataset,g=GH();if(!f)return;

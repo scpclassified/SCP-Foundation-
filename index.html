@@ -673,5 +673,51 @@ BE.load().then(async j=>{S=j;if(!Array.isArray(S.agents))S.agents=[];if(V.role==
 })();
 </script>
 
+
+<style id="scp-profile-redesign">
+/* EAGLE COMMAND // premium personnel interface */
+:root{--bg:#07090d;--cd:#10151c;--tx:#eef2f5;--mu:#9ba8b2;--ln:#2b3742;--ac:#b9c2ca;--rd:#d5dce2;--wn:#aeb8c1}
+body{background:radial-gradient(ellipse at 50% -12%,#34404a 0,#121922 34%,#07090d 78%) fixed;font-family:Inter,"IBM Plex Mono",sans-serif}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:1;opacity:.18;background:linear-gradient(115deg,transparent 35%,#dce6ee12 50%,transparent 65%);background-size:220% 100%;animation:scp-sweep 12s linear infinite}
+body:after{opacity:.18;background:radial-gradient(circle at 50% 0,#c9d3dc16,transparent 45%),repeating-linear-gradient(0deg,#fff04 0 1px,transparent 1px 5px)}
+header{min-height:68px;background:linear-gradient(100deg,#18212aee,#080c11f2);border-bottom:1px solid #82909c55;backdrop-filter:blur(18px);box-shadow:0 12px 35px #0008}
+header b{font-family:Inter,sans-serif;font-size:13px;letter-spacing:2px;color:#e7edf2}
+header .ses{font-size:9px;letter-spacing:1px;color:#b8c5ce}
+main{max-width:1180px;padding:24px 22px 120px}
+.box,.card,.prof,.stats div,.tabs,.nav a{border-radius:10px}
+.box{background:linear-gradient(145deg,#1a232dF2,#0b1016F5);border:1px solid #71808b66;border-left:1px solid #9ba9b655;box-shadow:0 25px 80px #000a,inset 0 1px #fff1}
+.box h1{color:#e6edf2;letter-spacing:2px}
+.stamp,.tag,.lv{border-color:#9caab5;color:#d5dee5;background:#b6c5d20d}
+.b{background:linear-gradient(135deg,#d7e0e7,#7f8e9a);border:1px solid #e9f0f5;color:#111820;border-radius:8px;box-shadow:0 8px 22px #0005}
+.b.r,.out,.chip{border-radius:8px;background:#18222b;color:#dce5eb;border:1px solid #51616d}
+.chip.on{background:linear-gradient(135deg,#cbd5dc,#75838f);color:#101820;border-color:#e4ebf0}
+h2{color:#dce4ea;border-color:#63727e;letter-spacing:2px}
+.card{background:linear-gradient(145deg,#19232d,#10161d);border:1px solid #42515d;border-left:2px solid #aebbc5;box-shadow:0 12px 32px #0004;padding:18px;transition:transform .25s,border-color .25s,box-shadow .25s}
+.card:before{color:#81909c}
+.card:hover{transform:translateY(-3px);border-color:#9eabb5;box-shadow:0 18px 38px #0007}
+.prof{position:relative;overflow:hidden;display:flex;align-items:center;gap:20px;padding:24px;margin:22px 0 18px;background:linear-gradient(110deg,#26323d,#111820 68%,#0b1117);border:1px solid #8795a055;border-left:3px solid #d2dbe2;box-shadow:0 18px 45px #0007}
+.prof:after{content:"PERSONNEL / VERIFIED";position:absolute;right:18px;top:16px;font-size:9px;letter-spacing:2px;color:#aebbc5;opacity:.7}
+.av{width:88px;height:88px;border-radius:50%;border:2px solid #c4cdd4;background:radial-gradient(circle,#52616d,#111820 70%);color:#f0f4f7;font-size:32px;box-shadow:0 0 0 7px #dce5eb0b,0 0 35px #b8c7d022;overflow:hidden}
+.prof b{font-family:Inter,sans-serif;font-size:22px;letter-spacing:2px;color:#f0f4f7}
+.prof .mu{letter-spacing:2px;color:#aebbc5}
+.prof .rd,.prof .ok{font-weight:700}
+.stats{gap:12px}
+.stats div{padding:18px;background:linear-gradient(145deg,#202c36,#10161c);border:1px solid #566571;border-top:2px solid #aab7c1}
+.stats b{font-size:28px;color:#e1e8ed;text-shadow:0 0 20px #c8d4df22}
+.stats span{letter-spacing:1.5px}
+.nav{gap:9px;padding:12px 0}
+.nav a{background:#141d25;border:1px solid #3c4b57;letter-spacing:1.4px;border-radius:8px}
+.nav a.on,.nav a:hover{background:#cbd5dc;color:#101820;border-color:#e6edf2}
+.tabs{background:#0c1219eF;border:1px solid #34434f;padding:12px;backdrop-filter:blur(16px)}
+.adm .tabs .chip{text-align:left;padding:12px 14px}
+#save{background:#0b1118eF;border-color:#45535e;backdrop-filter:blur(16px)}
+.notice,.warn{background:#272b30;border:1px solid #8c9aa4;color:#e1e8ed;border-radius:8px}
+.pic{border:1px solid #667580;border-radius:8px;box-shadow:0 12px 30px #0006}
+@keyframes scp-sweep{0%{background-position:180% 0}100%{background-position:-180% 0}}
+@media(min-width:900px){main.adm{max-width:1400px;grid-template-columns:245px minmax(0,1fr);gap:0 30px}.adm .tabs{border-radius:12px;padding:14px;max-height:calc(100vh - 110px);overflow:auto}.adm .tabs .chip{width:100%;margin-bottom:5px}}
+@media(max-width:600px){main{padding:14px 12px 110px}.prof{padding:18px 14px;gap:13px;align-items:flex-start}.prof:after{display:none}.av{width:68px;height:68px;font-size:25px}.prof b{font-size:17px}.stats b{font-size:23px}.card{padding:14px}.nav{padding:8px 0}}
+@media(prefers-reduced-motion:reduce){body:before{animation:none}}
+</style>
+
 </body>
 </html>

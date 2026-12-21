@@ -983,18 +983,29 @@ body:after{opacity:.035!important}
 
 
 <style id="sfr-creator-signature-style">
+/* Minimal muallif imzosi — fonsiz, ixcham */
 #sfr-creator-signature{
  position:relative;z-index:31;display:flex;flex-direction:column;align-items:center;
- justify-content:center;gap:9px;width:min(520px,calc(100% - 28px));margin:28px auto 24px;
- padding:18px 18px 15px;border:1px solid #64717b;border-top:2px solid #aeb9c1;
- border-radius:8px;background:linear-gradient(145deg,#f0eee8,#d9d6ce);
- box-shadow:0 12px 34px #0008;color:#18212a;text-align:center;
+ justify-content:center;gap:5px;width:100%;margin:22px auto 16px;padding:8px 10px;
+ border:0!important;border-radius:0!important;background:transparent!important;
+ box-shadow:none!important;color:#d5dbe0;text-align:center;
 }
-#sfr-creator-signature .sfr-label{font:700 10px/1.4 "IBM Plex Mono",monospace;letter-spacing:3px;color:#343c43}
-#sfr-creator-signature img{display:block;width:min(330px,90%);height:auto;max-height:145px;object-fit:contain;mix-blend-mode:multiply}
-#sfr-creator-signature .sfr-name{font:700 13px/1.4 "IBM Plex Mono",monospace;letter-spacing:4px;color:#202830}
-#sfr-creator-signature .sfr-rule{width:100%;height:1px;background:linear-gradient(90deg,transparent,#7e8588,transparent)}
-@media(max-width:480px){#sfr-creator-signature{margin:22px auto 18px;padding:15px 12px}#sfr-creator-signature img{width:min(290px,94%);max-height:125px}}
+#sfr-creator-signature .sfr-label{
+ font:700 9px/1.4 "IBM Plex Mono",monospace;letter-spacing:3px;color:#9ca8b2;
+}
+#sfr-creator-signature img{
+ display:block;width:112px;height:auto;max-height:48px;object-fit:contain;
+ background:transparent!important;mix-blend-mode:normal;filter:invert(1);
+ opacity:.88;
+}
+#sfr-creator-signature .sfr-name{
+ font:700 11px/1.4 "IBM Plex Mono",monospace;letter-spacing:4px;color:#c4cbd1;
+}
+#sfr-creator-signature .sfr-rule{display:none!important}
+@media(max-width:480px){
+ #sfr-creator-signature{margin:18px auto 12px;padding:6px 8px}
+ #sfr-creator-signature img{width:96px;max-height:42px}
+}
 </style>
 
 

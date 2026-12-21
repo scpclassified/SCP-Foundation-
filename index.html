@@ -6,6 +6,11 @@
 <meta name="claude:search" content="SCP Foundation uslubidagi oʻzbekcha maxfiy tizim: agent kodi bilan kirish, vazifalar va arxiv boʻlimlari, parol bilan himoyalangan admin paneli. Terminal koʻrinishidagi yashil-qora dizayn.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;700&display=swap">
+<link rel="icon" type="image/webp" href="assets/scp-eagle.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=IBM+Plex+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+
 <style>
 :root{--bg:#000;--cd:#0b0b0b;--tx:#f5f5f5;--mu:#b3b3b3;--ln:#2e2e2e;--ac:#e5141e;--wn:#ff5a5f;--rd:#ff2d3a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#000;--cd:#0b0b0b;--tx:#f5f5f5;--mu:#b3b3b3;--ln:#2e2e2e;--ac:#e5141e;--wn:#ff5a5f;--rd:#ff2d3a}}
@@ -441,8 +446,8 @@ function missionList(a,ms){
     cur=false;
     const form=(m.ah&&m.ah.length)?`<input data-ansin="${m.id}" placeholder="Javobingiz" autocomplete="off"><button class="b" data-act="submit" data-id="${m.id}">JAVOBNI YUBORISH ▸</button>`:'<p class="mu sm">Eski formatdagi topshiriq. Javobni OPERATSIYALAR boʻlimida yuboring.</p>';
     return `<div class="card"><b>${i+1}-bosqich: ${esc(m.title)}</b> <span class="tag">${esc(m.pts)} BALL</span><p class="pre">${esc(m.desc)}</p>${pic(m.img)}${form}</div>`}).join('')}
-const hdr=l=>`<header>${I.eye}<b>${esc(S.site.title)} · ${l}</b><span class="ses">● ULANISH XAVFSIZ</span><button class="out" data-act="out">Chiqish</button></header>`;
-const login=()=>`<div class="box"><div class="term">&gt; SCP://XAVFSIZ-TERMINAL<br>&gt; ULANISH: SHIFRLANGAN<br>&gt; HOLAT: KUTILMOQDA</div><span class="stamp">${V.adm?'ADMINISTRATOR':'MAXFIY'}</span><h1>${esc(S.site.title)}</h1><p class="mu">${esc(S.site.motto)}</p>${V.adm&&BE.on?'<label>ADMIN EMAIL</label><input id="em" type="email" autocomplete="username" placeholder="email">':''}<label>${I.lock}${V.adm?'ADMIN PAROLI':'AGENT KODI'}</label><input id="in" type="password" autocomplete="off" placeholder="••••••••"><p class="rd">${esc(V.msg)}</p><div class="warn">${I.warn}<span>Ruxsatsiz kirish urinishlari qayd etiladi.</span></div><button class="b" data-act="${V.adm?'ladm':'login'}">KIRISH ▸</button><p><a href="#" class="mu sm" data-act="adm">${V.adm?'◂ Agent sifatida kirish':'Administrator'}</a></p></div>`;
+const hdr=l=>`<header><img class="scp-brand-mark" src="assets/scp-eagle.webp" alt="SCP Foundation emblemasi"><b>${esc(S.site.title)} · ${l}</b><span class="ses">● ULANISH XAVFSIZ</span><button class="out" data-act="out">Chiqish</button></header>`;
+const login=()=>`<div class="box"><div class="login-emblem"><img src="assets/scp-eagle.webp" alt="SCP Foundation emblemasi"><span class="mu sm">SCP FOUNDATION / CLASSIFIED ACCESS</span></div><div class="term">&gt; SCP://XAVFSIZ-TERMINAL<br>&gt; ULANISH: SHIFRLANGAN<br>&gt; HOLAT: KUTILMOQDA</div><span class="stamp">${V.adm?'ADMINISTRATOR':'MAXFIY'}</span><h1>${esc(S.site.title)}</h1><p class="mu">${esc(S.site.motto)}</p>${V.adm&&BE.on?'<label>ADMIN EMAIL</label><input id="em" type="email" autocomplete="username" placeholder="email">':''}<label>${I.lock}${V.adm?'ADMIN PAROLI':'AGENT KODI'}</label><input id="in" type="password" autocomplete="off" placeholder="••••••••"><p class="rd">${esc(V.msg)}</p><div class="warn">${I.warn}<span>Ruxsatsiz kirish urinishlari qayd etiladi.</span></div><button class="b" data-act="${V.adm?'ladm':'login'}">KIRISH ▸</button><p><a href="#" class="mu sm" data-act="adm">${V.adm?'◂ Agent sifatida kirish':'Administrator'}</a></p></div>`;
 const agent=a=>{
  const ms=S.missions.filter(m=>m.to.includes(a.dbId||a.h)),d=V.agentData||{},tab=V.agentTab||'home';
  const nav=[['home','UMUMIY'],['profile','PROFIL'],['tasks','VAZIFALAR'],['scp','SCP BAZASI'],['docs','HUJJATLAR'],['ops','OPERATSIYALAR'],['media','MEDIA'],['archive','ARXIV']];
@@ -553,7 +558,7 @@ function qrSvg(c,m){const q=qrcode(0,'M');q.addData(location.href.split('#')[0])
 function qrView(){let svg='';try{svg=qrSvg(6,3)}catch{}
   return `<div class="card"><p class="mu sm">SAYT HAVOLASI</p><p class="pre">${esc(location.href.split('#')[0])}</p><div class="qr" style="background:#fff;padding:6px;max-width:300px;margin:14px auto">${svg||'<p style="color:#000">QR yaratib boʻlmadi (internetni tekshiring).</p>'}</div><p class="mu sm">Telefon kamerasi bilan skaner qiling: sayt kirish oynasi ochiladi.</p><button class="b" data-act="qrdl">QR NI YUKLAB OLISH (SVG)</button></div>`}
 const TABS=[['site','Sozlamalar'],['sec','Boʻlimlar'],['ag','Agentlar'],['ms','Vazifalar'],['scp','SCP bazasi'],['docs','Hujjatlar'],['media','Media'],['profiles','Agent profillari'],['ops','Operatsiyalar'],['subs','Javoblar'],['audit','Audit'],['st','Statistika'],['qr','QR kod']];
-const admin=()=>hdr('ADMIN PANEL')+`<main class="adm"><div class="tabs">${TABS.map(([k,n])=>`<button class="chip ${V.tab===k?'on':''}" data-act="tab" data-k="${k}">${n}</button>`).join('')}</div>${V.msg?`<p class="wn">${esc(V.msg)}</p>`:''}${T[V.tab]()}</main><div id="save" class="${V.dirty?'d':''}"><button class="b" data-act="save">SAQLASH ▸</button></div>`;
+const admin=()=>hdr('ADMIN PANEL')+`<main class="adm ${V.adminNavCollapsed?'nav-collapsed':''}"><button class="chip admin-nav-toggle" data-act="toggleAdminNav">${V.adminNavCollapsed?'☰ MENYUNI OCHISH':'☰ MENYUNI YIGʻISH'}</button><div class="tabs">${TABS.map(([k,n])=>`<button class="chip ${V.tab===k?'on':''}" data-act="tab" data-k="${k}">${n}</button>`).join('')}</div>${V.msg?`<p class="wn">${esc(V.msg)}</p>`:''}${T[V.tab]()}</main><div id="save" class="${V.dirty?'d':''}"><button class="b" data-act="save">SAQLASH ▸</button></div>`;
 function R(){const a=S.agents.find(x=>x.h===V.agent);$('#app').innerHTML=V.role==='admin'?admin():(V.role==='agent'&&a)?agent(a):login()}
 const dirty=()=>{V.dirty=true;$('#save')?.classList.add('d')};
 async function save(){
@@ -584,6 +589,7 @@ document.addEventListener('click',async e=>{
     try{if(!ag)throw new Error('Agent seansi topilmadi.');const url=await BE.documentUrl(ag.h,id);if(win)win.location.href=url;else V.amsg='Brauzer yangi oynani blokladi. Qayta urinib koʻring.'}
     catch(err){if(win)win.close();V.amsg='Hujjatni ochishda xato: '+err.message}
   }
+  else if(k==='toggleAdminNav'){V.adminNavCollapsed=!V.adminNavCollapsed;}
   else if(k==='tab'){V.tab=t.dataset.k;if(MOD[V.tab]){try{await modLoad(V.tab)}catch(err){V.msg=err.message}}}
   else if(k==='modrefresh'){try{await modLoad(t.dataset.mod);V.msg='Roʻyxat yangilandi.'}catch(err){V.msg=err.message}}
   else if(k==='modadd'||k==='moddel'||k==='modedit'){try{await modAction(t.dataset.mod,k==='modadd'?'add':k==='moddel'?'delete':'edit',id)}catch(err){V.msg=err.message}}
@@ -719,5 +725,45 @@ h2{color:#dce4ea;border-color:#63727e;letter-spacing:2px}
 @media(prefers-reduced-motion:reduce){body:before{animation:none}}
 </style>
 
-</body>
+
+<style id="scp-eagle-command-ui">
+/* Archive correspondence typography and foldable control desk */
+body{font-family:"Special Elite","Courier Prime","Courier New",monospace!important;letter-spacing:.15px}
+button,input,textarea,select{font-family:"Special Elite","Courier New",monospace}
+h1,h2,h3,header b,.tag,.chip,.ses,label{font-family:"IBM Plex Mono",monospace}
+header{display:flex;align-items:center;gap:13px;padding:8px 18px}
+header .scp-brand-mark{width:44px;height:52px;object-fit:contain;flex:0 0 auto;filter:drop-shadow(0 0 9px #dce5ed44);animation:emblem-breathe 5s ease-in-out infinite}
+header b{flex:1;min-width:0}
+.login-emblem{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;margin:0 auto 16px}
+.login-emblem img{width:clamp(110px,22vw,170px);height:clamp(150px,30vw,220px);object-fit:contain;filter:drop-shadow(0 0 22px #d5dfe833);animation:emblem-float 7s ease-in-out infinite}
+.login-emblem span{letter-spacing:2px;text-align:center}
+body:after{background-image:url("assets/scp-eagle.webp"),repeating-linear-gradient(0deg,rgba(180,195,205,.025) 0 1px,transparent 1px 4px);background-size:min(390px,58vw) auto,auto;background-position:center 82px,0 0;background-repeat:no-repeat,repeat;opacity:.055}
+.adm{position:relative}
+.admin-nav-toggle{grid-column:1/-1;justify-self:start;margin:0 0 12px;padding:10px 14px;position:sticky;top:70px;z-index:5;background:#17212aee!important;backdrop-filter:blur(12px)}
+.adm.nav-collapsed{grid-template-columns:minmax(0,1fr)!important}
+.adm.nav-collapsed .tabs{display:none!important}
+.adm:not(.nav-collapsed) .admin-nav-toggle{grid-column:1}
+.adm:not(.nav-collapsed) .tabs{grid-column:1;grid-row:2/20}
+.adm:not(.nav-collapsed)>*:not(.tabs):not(.admin-nav-toggle){grid-column:2}
+.adm.nav-collapsed>*:not(.admin-nav-toggle){grid-column:1!important}
+.adm .tabs{position:sticky;top:116px;max-height:calc(100vh - 140px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.adm .tabs .chip{white-space:normal;line-height:1.35;min-height:42px}
+.adm input,.adm textarea,.adm select{font-size:16px;line-height:1.5}
+.adm textarea{min-height:110px;resize:vertical}
+.adm .card:hover{transform:none}
+@keyframes emblem-float{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-7px) scale(1.015)}}
+@keyframes emblem-breathe{0%,100%{filter:drop-shadow(0 0 6px #dce5ed22)}50%{filter:drop-shadow(0 0 13px #dce5ed77)}}
+@media(max-width:899px){
+ .adm{display:flex!important;flex-direction:column;gap:10px}
+ .admin-nav-toggle{position:relative;top:auto;align-self:flex-start}
+ .adm .tabs{position:relative;top:auto;width:100%;max-height:42vh;display:flex;flex-direction:row;flex-wrap:wrap;overflow:auto}
+ .adm:not(.nav-collapsed) .tabs{display:flex!important}
+ .adm:not(.nav-collapsed)>*:not(.tabs):not(.admin-nav-toggle){grid-column:auto}
+ .adm.nav-collapsed .tabs{display:none!important}
+ header{gap:8px;padding:8px 10px}
+ header .scp-brand-mark{width:36px;height:44px}
+ header b{font-size:11px;letter-spacing:1px}
+}
+@media(prefers-reduced-motion:reduce){.login-emblem img,header .scp-brand-mark{animation:none}}
+</style></body>
 </html>

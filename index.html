@@ -439,6 +439,7 @@ async function modAction(k,action,id){
   if(required.some(x=>!d[x]))throw new Error('Majburiy maydonlarni toʻldiring.');
   await BE.api(MOD[k].table,'POST',d,'');V.msg='Yangi yozuv saqlandi.';
  }
+ if(k==='profiles')await loadAdminAgents();
  await modLoad(k);
 }
 const T={

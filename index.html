@@ -535,7 +535,7 @@ const agent=a=>{
  const media=(d.media||[]).map(x=>`<article class="card"><b>${esc(x.title)}</b><p class="pre">${esc(x.description||'')}</p>${x.public_url?pic(x.public_url):`<span class="mu sm">${esc(x.category||'Media')}</span>`}</article>`).join('')||'<p class="mu">Hozircha media yoʻq.</p>';
  const archive=S.sections.map((x,i)=>`<details class="card"><summary>${I.doc}${esc(x.title)}<span class="dn">ARX-${String(i+1).padStart(3,'0')}</span><span class="lv">MAXFIY</span></summary><p class="pre">${rd(x.body)}</p>${pic(x.img)}</details>`).join('')||'<p class="mu">Boʻlimlar yoʻq.</p>';
  const taskBody=`<div class="stats"><div><b>${pts(a)+(Number(profile.points)||0)}</b><span>BALL</span></div><div><b>${ms.filter(m=>doneOf(a).includes(m.id)).length}/${ms.length}</b><span>VAZIFALAR</span></div></div><p class="mu sm">${nextTxt(a)}</p>${V.amsg?`<div class="notice">${esc(V.amsg)}</div>`:''}${missionList(a,ms)}`;
- const home=`<div class="notice">${esc(S.site.notice)}</div><div class="stats"><div><b>${pts(a)+(Number(profile.points)||0)}</b><span>BALL</span></div><div><b>${ms.length}</b><span>TOPSHIRIQ</span></div><div><b>${(d.scp||[]).length}</b><span>SCP YOZUVLARI</span></div><div><b>${(d.ops||[]).length}</b><span>FAOL OPERATSIYA</span></div></div><p class="mu sm">Tizimdagi barcha agent panellari ushbu kabinetda mavjud. Maxfiy materiallar faqat eʼlon qilingan yozuvlar va bazadagi ruxsatlar asosida koʻrsatiladi.</p>`;
+ const home=`<div class="notice system-notice"><div class="notice-title">[!] OGOHLANTIRISH</div><div class="notice-copy">${esc(S.site.notice)}</div></div><div class="stats"><div><b>${pts(a)+(Number(profile.points)||0)}</b><span>BALL</span></div><div><b>${ms.length}</b><span>TOPSHIRIQ</span></div><div><b>${(d.scp||[]).length}</b><span>SCP YOZUVLARI</span></div><div><b>${(d.ops||[]).length}</b><span>FAOL OPERATSIYA</span></div></div><p class="mu sm">Tizimdagi barcha agent panellari ushbu kabinetda mavjud. Maxfiy materiallar faqat eʼlon qilingan yozuvlar va bazadagi ruxsatlar asosida koʻrsatiladi.</p>`;
  return hdr('AGENT '+esc(a.name)+' [L-'+lvl(a)+']')+`<main><div class="prof"><div class="av">${profile.avatar_url?`<img src="${esc(profile.avatar_url)}" alt="Agent avatar" style="width:100%;height:100%;object-fit:cover;border-radius:inherit">`:esc((profile.alias||a.name).slice(0,1).toUpperCase())}</div><div><div class="mu sm">AGENT ID</div><b>SCP-${a.h.slice(0,8).toUpperCase()}</b><div class="sm">${esc(profile.alias||a.name)} · <span class="rd">${esc(profile.agent_level||('L-'+lvl(a)))}</span> · <span class="ok">${esc(profile.status||'FAOL')}</span></div>${profile.position?`<div class="sm">${esc(profile.position)}</div>`:''}</div></div><nav class="nav">${nav.map(([k,n])=>`<a href="#${k}" data-act="agentTab" data-k="${k}" class="${tab===k?'on':''}">${n}</a>`).join('')}</nav><div class="row"><span class="mu sm">Maʼlumotlar: ${esc(V.agentDataUpdated||'kirishda yuklangan')}</span><button class="chip" data-act="agentRefresh">MAʼLUMOTLARNI YANGILASH ↻</button></div>${panel('home','UMUMIY HOLAT',home)}${panel('profile','SHAXSIY PROFIL',`<div class="stats"><div><b>${esc(profile.agent_level||('L-'+lvl(a)))}</b><span>DARAJA</span></div><div><b>${pts(a)+(Number(profile.points)||0)}</b><span>BALL</span></div></div><p><b>Ism / taxallus:</b> ${esc(profile.alias||a.name)}</p><p><b>Lavozim:</b> ${esc(profile.position||'Agent')}</p><p><b>Holat:</b> ${esc(profile.status||'FAOL')}</p><p class="pre">${esc(profile.bio||'Profil tavsifi kiritilmagan.')}</p>`)}${panel('tasks','VAZIFALAR',taskBody)}${panel('scp','SCP OBYEKTLARI BAZASI',`<div class="row"><input id="agent-scp-search" data-agent-search="scp" placeholder="SCP raqami, nomi yoki sinfi boʻyicha qidirish…" value="${esc(V.scpSearch||'')}"><button class="chip" data-act="agentRefresh">YANGILASH ↻</button></div>${scps}`)}${panel('docs','MAXFIY HUJJATLAR',`${V.amsg?`<div class="notice">${esc(V.amsg)}</div>`:''}${docs}`)}${panel('ops','OPERATSIYALAR',`${V.amsg?`<div class="notice">${esc(V.amsg)}</div>`:''}${ops}`)}${panel('media','MEDIA KUTUBXONASI',media)}${panel('archive','ARXIV BOʻLIMLARI',archive)}<p class="mu sm">SCP Foundation · Agent terminali</p></main>`;
 };
 async function loadAgentData(a){
@@ -933,6 +933,50 @@ body:after{opacity:.035!important}
  background:transparent!important;
  color:#e0c5c7!important;
  font-size:12px!important;
+ line-height:1.7!important;
+}
+</style>
+
+
+<style id="scp-agent-notice-separated">
+/* Agent bosh sahifasidagi e'lon: sarlavha va matn alohida qatorlarda */
+.system-notice{
+ display:flex!important;
+ flex-direction:column!important;
+ align-items:stretch!important;
+ gap:0!important;
+ padding:0!important;
+ overflow:hidden!important;
+ border:1px solid #b51d27!important;
+ border-left:4px solid #f0444d!important;
+ background:#241014!important;
+ color:#e0c5c7!important;
+}
+.system-notice::before{content:none!important;display:none!important}
+.system-notice .notice-title{
+ display:block!important;
+ width:100%!important;
+ box-sizing:border-box!important;
+ padding:11px 16px!important;
+ margin:0!important;
+ border:0!important;
+ border-bottom:1px solid #87313a!important;
+ background:#351116!important;
+ color:#ff555d!important;
+ font-size:12px!important;
+ font-weight:800!important;
+ letter-spacing:2px!important;
+ line-height:1.5!important;
+}
+.system-notice .notice-copy{
+ display:block!important;
+ width:100%!important;
+ box-sizing:border-box!important;
+ padding:13px 16px!important;
+ margin:0!important;
+ background:transparent!important;
+ color:#e0c5c7!important;
+ font-size:15px!important;
  line-height:1.7!important;
 }
 </style>

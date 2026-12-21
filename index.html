@@ -405,6 +405,14 @@ async function modAction(k,action,id){
   const ask=(label,key)=>{const v=prompt(label,x[key]??'');return v===null?null:v};let patch={};
   const fields=k==='scp'?[['SCP raqami','item_number'],['Nomi','title'],['Obyekt sinfi','object_class'],['Xavf darajasi','risk_level'],['Qisqacha tavsif','summary'],['Izolyatsiya tartibi','containment_procedure'],['Toʻliq tavsif','description'],['Asosiy rasm URL','primary_image']]:k==='docs'?[['Hujjat nomi','title'],['Tavsif','description'],['Maxfiylik darajasi','classification']]:k==='media'?[['Media nomi','title'],['Tavsif','description'],['Kategoriya','category']]:k==='profiles'?[['Taxallus','alias'],['Lavozim','position'],['Daraja','agent_level'],['Avatar URL','avatar_url'],['Bio','bio']]:[['Operatsiya kodi','operation_code'],['Operatsiya nomi','title'],['Tavsif','description'],['Qiyinlik','difficulty'],['Mukofot balli','reward_points']];
   for(const [label,key] of fields){const v=ask(label,key);if(v===null)return;patch[key]=key==='reward_points'?Math.max(0,Number(v)||0):v;}
+  if(k==='profiles'){
+   const code=prompt('Yangi agent kirish kodi (oʻzgartirmaslik uchun boʻsh qoldiring, kamida 12 belgi):','');
+   if(code===null)return;
+   if(code.trim()){if(code.trim().length<12)throw new Error('Agent kodi kamida 12 belgidan iborat boʻlsin.');patch.agent_code=await hash(code.trim())}
+   const status=prompt('Agent holati: active, inactive yoki blocked',x.status||'active');
+   if(status===null)return;
+   if(['active','inactive','blocked'].includes(status.trim()))patch.status=status.trim();
+  }
   if(k==='ops'){
    const answer=prompt('Yangi toʻgʻri javob (oʻzgartirmaslik uchun boʻsh qoldiring):','');
    if(answer===null)return;

@@ -6,7 +6,7 @@
 <meta name="claude:search" content="SCP Foundation uslubidagi oʻzbekcha maxfiy tizim: agent kodi bilan kirish, vazifalar va arxiv boʻlimlari, parol bilan himoyalangan admin paneli. Terminal koʻrinishidagi yashil-qora dizayn.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;700&display=swap">
-<link rel="icon" type="image/png" href="logo-transparent.png?v=20261221-2">
+<link rel="icon" type="image/png" href="logo-transparent.png?v=20261221-3">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=IBM+Plex+Mono:wght@400;500;700&display=swap" rel="stylesheet">
@@ -325,7 +325,7 @@ html{background:var(--bg);scroll-behavior:smooth}
 body,html,body *{font-family:"Courier Prime","Special Elite","Courier New",monospace!important}
 body{background:radial-gradient(ellipse at 50% -20%,#29313a 0%,#12161b 42%,#0d0f12 82%) fixed!important;color:var(--tx);font-size:16px;line-height:1.6;letter-spacing:.12px}
 body:after{
- background-image:linear-gradient(transparent,transparent),url("logo-transparent.png?v=20261221-2"),repeating-linear-gradient(0deg,#ffffff08 0 1px,transparent 1px 4px)!important;
+ background-image:linear-gradient(transparent,transparent),url("logo-transparent.png?v=20261221-3"),repeating-linear-gradient(0deg,#ffffff08 0 1px,transparent 1px 4px)!important;
  background-size:100% 100%,min(330px,44vw) auto,auto!important;
  background-position:center,center 90px,0 0!important;background-repeat:no-repeat!important;
  opacity:.055!important;pointer-events:none
@@ -522,8 +522,8 @@ function missionList(a,ms){
     cur=false;
     const form=(m.ah&&m.ah.length)?`<input data-ansin="${m.id}" placeholder="Javobingiz" autocomplete="off"><button class="b" data-act="submit" data-id="${m.id}">JAVOBNI YUBORISH ▸</button>`:'<p class="mu sm">Eski formatdagi topshiriq. Javobni OPERATSIYALAR boʻlimida yuboring.</p>';
     return `<div class="card"><b>${i+1}-bosqich: ${esc(m.title)}</b> <span class="tag">${esc(m.pts)} BALL</span><p class="pre">${esc(m.desc)}</p>${pic(m.img)}${form}</div>`}).join('')}
-const hdr=l=>`<header><img class="scp-brand-mark" src="logo-transparent.png?v=20261221-2" alt="SCP Foundation emblemasi"><b>${esc(S.site.title)} · ${l}</b><span class="ses">● ULANISH XAVFSIZ</span><button class="out" data-act="out">Chiqish</button></header>`;
-const login=()=>`<div class="box"><div class="login-emblem"><img src="logo-transparent.png?v=20261221-2" alt="SCP Foundation emblemasi"><span class="mu sm">SCP FOUNDATION / CLASSIFIED ACCESS</span></div><div class="term">&gt; SCP://XAVFSIZ-TERMINAL<br>&gt; ULANISH: SHIFRLANGAN<br>&gt; HOLAT: KUTILMOQDA</div><span class="stamp">${V.adm?'ADMINISTRATOR':'MAXFIY'}</span><h1>${esc(S.site.title)}</h1><p class="mu">${esc(S.site.motto)}</p>${V.adm&&BE.on?'<label>ADMIN EMAIL</label><input id="em" type="email" autocomplete="username" placeholder="email">':''}<label>${I.lock}${V.adm?'ADMIN PAROLI':'AGENT KODI'}</label><input id="in" type="password" autocomplete="off" placeholder="••••••••"><p class="rd">${esc(V.msg)}</p><div class="warn">${I.warn}<span>Ruxsatsiz kirish urinishlari qayd etiladi.</span></div><button class="b" data-act="${V.adm?'ladm':'login'}">KIRISH ▸</button><p><a href="#" class="mu sm" data-act="adm">${V.adm?'◂ Agent sifatida kirish':'Administrator'}</a></p></div>`;
+const hdr=l=>`<header><img class="scp-brand-mark" src="logo-transparent.png?v=20261221-3" alt="SCP Foundation emblemasi"><b>${esc(S.site.title)} · ${l}</b><span class="ses">● ULANISH XAVFSIZ</span><button class="out" data-act="out">Chiqish</button></header>`;
+const login=()=>`<div class="box"><div class="login-emblem"><img src="logo-transparent.png?v=20261221-3" alt="SCP Foundation emblemasi"></div><div class="term">&gt; SCP://XAVFSIZ-TERMINAL<br>&gt; ULANISH: SHIFRLANGAN<br>&gt; HOLAT: KUTILMOQDA</div><span class="stamp">${V.adm?'ADMINISTRATOR':'MAXFIY'}</span><h1>${esc(S.site.title)}</h1><p class="mu">${esc(S.site.motto)}</p>${V.adm&&BE.on?'<label>ADMIN EMAIL</label><input id="em" type="email" autocomplete="username" placeholder="email">':''}<label>${I.lock}${V.adm?'ADMIN PAROLI':'AGENT KODI'}</label><input id="in" type="password" autocomplete="off" placeholder="••••••••"><p class="rd">${esc(V.msg)}</p><div class="warn"><span class="warning-title">OGOHLANTIRISH</span><span class="warning-copy">Ruxsatsiz kirish urinishlari qayd etiladi.</span></div><button class="b" data-act="${V.adm?'ladm':'login'}">KIRISH ▸</button><p><a href="#" class="mu sm" data-act="adm">${V.adm?'◂ Agent sifatida kirish':'Administrator'}</a></p></div>`;
 const agent=a=>{
  const ms=S.missions.filter(m=>m.to.includes(a.dbId||a.h)),d=V.agentData||{},tab=V.agentTab||'home';
  const nav=[['home','UMUMIY'],['profile','PROFIL'],['tasks','VAZIFALAR'],['scp','SCP BAZASI'],['docs','HUJJATLAR'],['ops','OPERATSIYALAR'],['media','MEDIA'],['archive','ARXIV']];
@@ -728,7 +728,7 @@ BE.load().then(async j=>{S=j;if(!Array.isArray(S.agents))S.agents=[];if(V.role==
   var seen=false;try{seen=sessionStorage.getItem('scp_boot')}catch(e){}
   if(seen||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   var b=document.createElement('div');b.id='boot';
-  b.innerHTML='<div><pre>SCP FOUNDATION // XAVFSIZ TARMOQ\nAloqa oʻrnatilmoqda...\nShifrlash kaliti tekshirilmoqda...\nRUXSAT TALAB QILINADI</pre><div class="bar"><i></i></div></div>';
+  b.innerHTML='<div class="boot-center"><img class="boot-logo" src="logo-transparent.png?v=20261221-3" alt="SCP emblemasi"><div class="boot-info"><div class="boot-heading">SCP FOUNDATION // XAVFSIZ TARMOQ</div><div>Aloqa oʻrnatilmoqda...</div><div>Shifrlash kaliti tekshirilmoqda...</div><div>RUXSAT TALAB QILINADI</div></div><div class="bar"><i></i></div></div>';
   document.body.appendChild(b);
   setTimeout(function(){b.classList.add('off');try{sessionStorage.setItem('scp_boot','1')}catch(e){}},1100);
   setTimeout(function(){b.remove()},1700);
@@ -813,7 +813,7 @@ header b{flex:1;min-width:0}
 .login-emblem{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;margin:0 auto 16px}
 .login-emblem img{width:clamp(110px,22vw,170px);height:clamp(150px,30vw,220px);object-fit:contain;filter:drop-shadow(0 0 22px #d5dfe833);animation:emblem-float 7s ease-in-out infinite}
 .login-emblem span{letter-spacing:2px;text-align:center}
-body:after{background-image:url("logo-transparent.png?v=20261221-2"),repeating-linear-gradient(0deg,rgba(180,195,205,.025) 0 1px,transparent 1px 4px);background-size:min(390px,58vw) auto,auto;background-position:center 82px,0 0;background-repeat:no-repeat,repeat;opacity:.055}
+body:after{background-image:url("logo-transparent.png?v=20261221-3"),repeating-linear-gradient(0deg,rgba(180,195,205,.025) 0 1px,transparent 1px 4px);background-size:min(390px,58vw) auto,auto;background-position:center 82px,0 0;background-repeat:no-repeat,repeat;opacity:.055}
 .adm{position:relative}
 .admin-nav-toggle{grid-column:1/-1;justify-self:start;margin:0 0 12px;padding:10px 14px;position:sticky;top:70px;z-index:5;background:#17212aee!important;backdrop-filter:blur(12px)}
 .adm.nav-collapsed{grid-template-columns:minmax(0,1fr)!important}
@@ -850,7 +850,7 @@ body:after{background-image:url("logo-transparent.png?v=20261221-2"),repeating-l
 <style id="scp-courier-transparent-logo">
 /* Remove the white paper background from the supplied monochrome emblem */
 .scp-brand-mark,.login-emblem img{filter:url(#scp-remove-white) drop-shadow(0 0 10px #dce5ed44)!important;background:transparent!important;mix-blend-mode:normal!important}
-body:after{background-image:linear-gradient(transparent,transparent),url("logo-transparent.png?v=20261221-2"),repeating-linear-gradient(0deg,rgba(180,195,205,.025) 0 1px,transparent 1px 4px);background-size:100% 100%,min(390px,58vw) auto,auto;background-position:center,center 82px,0 0;background-repeat:no-repeat;opacity:.06}
+body:after{background-image:linear-gradient(transparent,transparent),url("logo-transparent.png?v=20261221-3"),repeating-linear-gradient(0deg,rgba(180,195,205,.025) 0 1px,transparent 1px 4px);background-size:100% 100%,min(390px,58vw) auto,auto;background-position:center,center 82px,0 0;background-repeat:no-repeat;opacity:.06}
 html,body,body *{font-family:"Courier New",Courier,monospace!important}
 button,input,textarea,select{font-family:"Courier New",Courier,monospace!important}
 header b,h1,h2,h3,.tag,.chip,.ses,label{font-family:"Courier New",Courier,monospace!important}
@@ -870,6 +870,27 @@ button:hover,.b:hover,.out:hover,.chip:hover{background:linear-gradient(135deg,#
 .rd{font-weight:700!important}
 body:after{opacity:.035!important}
 @media(max-width:600px){button,.b,.out,.chip{min-height:40px}}
+</style>
+
+
+<style id="scp-login-loading-warning-layout">
+/* Login: show the supplied emblem as a clean, still image only */
+.login-emblem{display:flex!important;align-items:center!important;justify-content:center!important;margin:0 auto 22px!important;min-height:0!important}
+.login-emblem img{display:block!important;width:clamp(150px,27vw,220px)!important;height:clamp(170px,32vw,245px)!important;object-fit:contain!important;animation:none!important;transform:none!important;filter:drop-shadow(0 0 16px #dce5ed30)!important}
+.login-emblem span{display:none!important}
+/* Boot/loading screen: logo and loading information centered as separate blocks */
+#boot{padding:24px!important;text-align:center!important}
+#boot .boot-center{width:min(420px,90vw)!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:22px!important;margin:auto!important}
+#boot .boot-logo{display:block!important;width:clamp(150px,28vw,230px)!important;height:clamp(180px,34vw,270px)!important;object-fit:contain!important;animation:none!important;filter:drop-shadow(0 0 16px #dce5ed35)!important}
+#boot .boot-info{width:100%!important;text-align:center!important;color:#c5cdd3!important;font:12px/2 "Courier New",monospace!important;letter-spacing:1px!important}
+#boot .boot-heading{color:#ff555d!important;font-weight:700!important;letter-spacing:1.5px!important;margin-bottom:7px!important}
+#boot .bar{width:100%!important;margin-top:0!important}
+.warn{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:5px!important;margin:18px 0 12px!important;padding:12px 14px!important;border:1px solid #b51d27!important;border-left:4px solid #f0444d!important;background:#241014!important;color:#ff777d!important;line-height:1.6!important}
+.warn .ic{display:none!important}
+.warning-title{display:block!important;font-size:11px!important;font-weight:800!important;letter-spacing:2px!important;color:#ff555d!important;margin:0!important;padding:0 0 5px!important;border-bottom:1px solid #87313a!important;width:100%!important}
+.warning-copy{display:block!important;font-size:12px!important;color:#e0c5c7!important;margin:0!important;padding-top:3px!important}
+@media(max-width:480px){#boot .boot-logo{width:155px!important;height:185px!important}.login-emblem img{width:155px!important;height:185px!important}}
+@media(prefers-reduced-motion:reduce){.login-emblem img,#boot .boot-logo{animation:none!important}}
 </style>
 
 </body>

@@ -617,7 +617,7 @@ const agent=a=>{
  const nav=[['home','UMUMIY'],['profile','PROFIL'],['agents','AGENTLAR'],['tasks','VAZIFALAR'],['missions','TOPSHIRIQLAR'],['scp','SCP BAZASI'],['docs','HUJJATLAR'],['ops','OPERATSIYALAR'],['media','MEDIA'],['contact','ADMIN BILAN ALOQA'],['archive','ARXIV']];
  const panel=(key,label,body)=>tab===key?`<section class="card"><h2>▌ ${label}</h2>${body}</section>`:'';
  const profile=d.profile||{};
- const directory=(d.directory||[]).map(x=>'<button class="chat-peer '+(String(V.peerId)===String(x.id)?'active':'')+'" '+(String(a.dbId)===String(x.id)?'disabled':'')+' data-act="openAgentPeer" data-id="'+esc(x.id)+'"><span class="chat-avatar">'+(x.avatar_url?'<img class="chat-avatar" src="'+esc(x.avatar_url)+'" alt="">':esc((x.alias||'A').slice(0,1).toUpperCase()))+'</span><span style="flex:1"><b>'+esc(x.alias||'Agent')+'</b><span class="mu sm" style="display:block">'+esc(x.agent_level||'L-1')+' · '+esc(x.points||0)+' ball · '+esc(x.completed_operations||0)+' operatsiya</span></span>'+(String(V.peerId)===String(x.id)?'<span class="tag">TANLANGAN</span>':'')+'</button>').join('')||'<p class="mu">Hozircha faol agentlar yoʻq.</p>';
+ const directory=(d.directory||[]).map(x=>'<button class="chat-peer '+(String(V.peerId)===String(x.id)?'active':'')+'" '+(String(a.dbId)===String(x.id)?'disabled':'')+' data-act="openAgentPeer" data-id="'+esc(x.id)+'"><span class="chat-avatar">'+(x.avatar_url?'<img class="chat-avatar" src="'+esc(x.avatar_url)+'" alt="">':esc((x.alias||'A').slice(0,1).toUpperCase()))+'</span><span style="flex:1"><b>'+esc(x.alias||'Agent')+'</b><span class="mu sm" style="display:block">'+esc(x.agent_level||'L-1')+' · '+esc(x.points||0)+' ball · '+esc(x.completed_operations||0)+' operatsiya</span></span>'+(Number(x.unread_count)>0?'<span class="tag">'+esc(x.unread_count)+' YANGI</span>':'')+(String(V.peerId)===String(x.id)?'<span class="tag">TANLANGAN</span>':'')+'</button>').join('')||'<p class="mu">Hozircha faol agentlar yoʻq.</p>';
  const peer=(d.directory||[]).find(x=>String(x.id)===String(V.peerId));
  const agentMessages=Array.isArray(V.agentPeerChat?.messages)?V.agentPeerChat.messages:[];
  const agentPeerPanel='<div class="card"><h3>AGENTLAR ROʻYXATI</h3><p class="mu sm">Agent hamkasblaringiz bilan tanishing va oʻzaro muloqot qiling.</p><div class="chat-list">'+directory+'</div>'+(peer?'<div class="card"><div class="row"><div><b>'+esc(peer.alias||'Agent')+'</b><div class="mu sm">'+esc(peer.agent_level||'')+' · '+esc(peer.points||0)+' ball</div></div></div><div class="chat-thread">'+chatThreadHtml(agentMessages,'agent')+'</div><div class="chat-compose"><textarea id="agent-peer-message" maxlength="3000" placeholder="Agentga xabar yozing..."></textarea><button class="b" data-act="sendAgentPeerChat">XABARNI YUBORISH ▸</button><button class="chip" data-act="refreshAgentPeerChat">YANGILASH ↻</button></div></div>':'')+'</div>';
@@ -738,13 +738,35 @@ function qrView(){let svg='';try{svg=qrSvg(6,3)}catch{}
 const TABS=[['site','Sozlamalar'],['sec','Boʻlimlar'],['ag','Agentlar'],['personal','PERSONAL'],['tasks','Vazifalar'],['ms','Topshiriqlar'],['scp','SCP bazasi'],['docs','Hujjatlar'],['media','Media'],['profiles','Agent profillari'],['ops','Operatsiyalar'],['subs','Javoblar'],['chat','Aloqa chati'],['audit','Audit'],['st','Statistika'],['qr','QR kod']];
 const admin=()=>hdr('ADMIN PANEL')+`<main class="adm ${V.adminNavCollapsed?'nav-collapsed':''}"><button class="chip admin-nav-toggle" data-act="toggleAdminNav">${V.adminNavCollapsed?'☰ MENYUNI OCHISH':'☰ MENYUNI YIGʻISH'}</button><div class="tabs">${TABS.map(([k,n])=>`<button class="chip ${V.tab===k?'on':''}" data-act="tab" data-k="${k}">${n}</button>`).join('')}</div>${V.msg?`<p class="wn">${esc(V.msg)}</p>`:''}${V.adminGeneratedCode?`<section class="card generated-agent-code"><b>AGENTGA BERILADIGAN SHAXSIY KOD — FAQAT BIR MARTA</b><code>${esc(V.adminGeneratedCode)}</code><button class="chip" data-act="copyAgentCode">KODNI NUSXALASH</button></section>`:''}${T[V.tab]()}</main><div id="save" class="${V.dirty?'d':''}"><button class="b" data-act="save">SAQLASH ▸</button></div>`;
 async function refreshChatNotifications(){
- const previous=Number(V.chatNoticeCount)||0;
- V.chatNoticeCount=0;V.chatNoticeAgents=0;
+ if(V.chatNoticeBusy||!BE.on)return;
+ V.chatNoticeBusy=true;
+ const previous=Number(V.chatNoticeCount)||0,previousAgents=Number(V.chatNoticeAgents)||0;
  try{
-  if(V.role==='admin'&&BE.on&&BE.tok){const n=await BE.adminRpc('scp_chat_admin_unread',{});V.chatNoticeCount=Number(n?.count)||0;V.chatNoticeAgents=Number(n?.agents)||0;}
-  else if(V.role==='agent'&&V.agent&&BE.on){const n=await BE.rpc('scp_chat_agent_unread',{p_agent_code:V.agent});V.chatNoticeCount=Number(n)||0;}
+  let count=0,agents=0;
+  if(V.role==='admin'&&BE.tok){const n=await BE.adminRpc('scp_chat_admin_unread',{});count=Number(n?.count)||0;agents=Number(n?.agents)||0;}
+  else if(V.role==='agent'&&V.agent){const n=await BE.rpc('scp_chat_agent_unread',{p_agent_code:V.agent});count=Number(n)||0;}
+  else return;
+  V.chatNoticeCount=count;V.chatNoticeAgents=agents;
+  const changed=previous!==count||previousAgents!==agents;
+  if(V.role==='admin'&&V.tab==='chat'){
+   const before=JSON.stringify({inbox:V.chatInbox,chat:V.chat,audit:V.agentAuditMessages});
+   await loadAdminChat();
+   if(V.agentAuditId)await loadAdminAgentMessages();
+   if(before!==JSON.stringify({inbox:V.chatInbox,chat:V.chat,audit:V.agentAuditMessages}))R();
+  }else if(V.role==='agent'){
+   if(V.agentTab==='contact'){
+    const before=JSON.stringify(V.chat?.messages||[]);
+    await loadAgentChat();
+    if(before!==JSON.stringify(V.chat?.messages||[]))R();
+   }else if(V.agentTab==='agents'&&V.peerId){
+    const before=JSON.stringify(V.agentPeerChat?.messages||[]);
+    await loadAgentPeerChat();
+    if(before!==JSON.stringify(V.agentPeerChat?.messages||[]))R();
+   }
+  }
+  if(changed&&document.getElementById('app'))R();
  }catch(err){console.warn('Chat bildirishnomasi yuklanmadi:',err.message)}
- if(previous!==V.chatNoticeCount&&document.getElementById('app')&&(V.role==='agent'||V.role==='admin'))R();
+ finally{V.chatNoticeBusy=false;}
 }
 function R(){const a=S.agents.find(x=>x.h===V.agent);$('#app').innerHTML=V.role==='admin'?admin():(V.role==='agent'&&a)?agent(a):login();if(V.chatNoticeCount>0&&(V.role==='admin'||V.role==='agent')){const adminMode=V.role==='admin';const label=adminMode?'Agentlardan '+V.chatNoticeCount+' ta yangi xabar'+(V.chatNoticeAgents?' · '+V.chatNoticeAgents+' ta agent':''):'Sizda '+V.chatNoticeCount+' ta yangi xabar (admin yoki boshqa agentdan)';$('#app')?.insertAdjacentHTML('afterbegin','<div class="chat-notify" role="status"><span class="chat-notify-icon">✉</span><span><b>YANGI XABAR!</b><small>'+esc(label)+'</small></span><button class="b" data-act="openChatNotifications">'+(adminMode?'YOZISHMALARNI OCHISH':'XABARLARNI OCHISH')+' ▸</button></div>')}}
 const dirty=()=>{V.dirty=true;$('#save')?.classList.add('d')};
@@ -784,13 +806,13 @@ document.addEventListener('click',async e=>{
   else if(k==='sendAgentChat'){const body=$('#agent-chat-message')?.value.trim()||'',a=S.agents.find(x=>x.h===V.agent);if(!body)V.amsg='Xabar matnini kiriting.';else{try{await BE.rpc('scp_chat_send',{p_agent_code:a.h,p_message:body});await loadAgentChat();await refreshChatNotifications();V.amsg='Xabar yuborildi.'}catch(err){V.amsg='Xabar yuborilmadi: '+err.message}}}
    else if(k==='refreshAgentChat'){try{await loadAgentChat();await refreshChatNotifications();V.amsg='Yozishma yangilandi.'}catch(err){V.amsg=err.message}}
    else if(k==='openAdminChat'){V.chatAgentId=id;try{await loadAdminChat();await refreshChatNotifications()}catch(err){V.msg='Yozishma ochilmadi: '+err.message}}
-   else if(k==='openAgentPeer'){V.peerId=id;try{await loadAgentPeerChat()}catch(err){V.amsg='Yozishma ochilmadi: '+err.message}}
+   else if(k==='openAgentPeer'){V.peerId=id;try{await loadAgentPeerChat();await refreshChatNotifications()}catch(err){V.amsg='Yozishma ochilmadi: '+err.message}}
    else if(k==='sendAgentPeerChat'){const body=$('#agent-peer-message')?.value.trim()||'';if(!body)V.amsg='Xabar matnini kiriting.';else if(!V.peerId)V.amsg='Agentni tanlang.';else{try{await BE.rpc('scp_agent_chat_send',{p_agent_code:V.agent,p_recipient_id:V.peerId,p_message:body});await loadAgentPeerChat();V.amsg='Xabar yuborildi. Administrator yozishmani koʻra oladi.'}catch(err){V.amsg='Xabar yuborilmadi: '+err.message}}}
    else if(k==='refreshAgentPeerChat'){try{await loadAgentPeerChat();V.amsg='Yozishma yangilandi.'}catch(err){V.amsg=err.message}}
-   else if(k==='openAdminAgentMessages'){V.agentAuditId=id;try{await loadAdminAgentMessages()}catch(err){V.msg='Agent yozishmalari ochilmadi: '+err.message}}
+   else if(k==='openAdminAgentMessages'){V.agentAuditId=id;try{await loadAdminAgentMessages();await refreshChatNotifications()}catch(err){V.msg='Agent yozishmalari ochilmadi: '+err.message}}
    else if(k==='refreshAdminChat'){try{await loadAdminChat();await refreshChatNotifications();V.msg='Yozishmalar yangilandi.'}catch(err){V.msg=err.message}}
    else if(k==='sendAdminChat'){const body=$('#admin-chat-message')?.value.trim()||'';if(!body)V.msg='Xabar matnini kiriting.';else if(!V.chatAgentId)V.msg='Agentni tanlang.';else{try{await BE.adminRpc('scp_chat_admin_send',{p_agent_id:V.chatAgentId,p_message:body});await loadAdminChat();await refreshChatNotifications();V.msg='Javob agentga yuborildi.'}catch(err){V.msg='Javob yuborilmadi: '+err.message}}}
-   else if(k==='openChatNotifications'){if(V.role==='admin'){V.tab='chat';try{await loadAdminChat();await refreshChatNotifications()}catch(err){V.msg='Chat ochilmadi: '+err.message}}else if(V.role==='agent'){V.agentTab='agents';try{await loadAgentData(S.agents.find(x=>x.h===V.agent));await refreshChatNotifications()}catch(err){V.amsg='Agentlararo chat ochilmadi: '+err.message}}}
+   else if(k==='openChatNotifications'){if(V.role==='admin'){V.tab='chat';try{await loadAdminChat();if(V.agentAuditId)await loadAdminAgentMessages();await refreshChatNotifications()}catch(err){V.msg='Chat ochilmadi: '+err.message}}else if(V.role==='agent'){V.agentTab='agents';try{const ag=S.agents.find(x=>x.h===V.agent);await loadAgentData(ag);const unread=(V.agentData?.directory||[]).find(x=>Number(x.unread_count)>0);if(unread){V.peerId=unread.id;await loadAgentPeerChat()}await refreshChatNotifications()}catch(err){V.amsg='Agentlararo chat ochilmadi: '+err.message}}}
    else if(k==='toggleAdminNav'){V.adminNavCollapsed=!V.adminNavCollapsed;}
   else if(k==='tab'){V.tab=t.dataset.k;if(MOD[V.tab]){try{await modLoad(V.tab)}catch(err){V.msg=err.message}}else if(V.tab==='chat'){try{await loadAdminChat()}catch(err){V.msg='Chat yuklanmadi: '+err.message}}}
   else if(k==='modrefresh'){try{await modLoad(t.dataset.mod);V.msg='Roʻyxat yangilandi.'}catch(err){V.msg=err.message}}
@@ -840,7 +862,7 @@ document.addEventListener('change',async e=>{const d=e.target.dataset,c=e.target
   if(d.as){const m=S.missions.find(x=>x.id===d.as);m.to=m.to.filter(h=>h!==d.a);if(c)m.to.push(d.a);dirty()}
   if(d.dn){const a=S.agents.find(x=>(x.dbId||x.h)===d.a);if(a){a.done=a.done.filter(i=>i!==d.dn);if(c)a.done.push(d.dn)};dirty()}});
 document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;if(e.target.id==='in')$('.box .b').click();else if(e.target.dataset.ansin)e.target.closest('.card').querySelector('[data-act=submit]').click()});
-BE.load().then(async j=>{S=j;if(!Array.isArray(S.tasks))S.tasks=[];if(!Array.isArray(S.agents))S.agents=[];if(V.role==='admin'&&BE.on&&!BE.tok)V.role=null;if(BE.on)BE.hit();if(V.role==='admin'&&BE.on&&BE.tok)await loadAdminAgents();if(V.role==='agent'&&BE.on&&V.agent){try{const p=await BE.rpc('get_scp_agent_profile',{p_agent_code:V.agent});if(p&&p.alias){const a={h:V.agent,dbId:p.id,name:p.alias,rank:p.agent_level||'L-1',done:[],points:Number(p.points)||0,completed_operations:Number(p.completed_operations)||0};S.agents=[a];await loadAgentData(a)}else V.role=null}catch{V.role=null}}if(V.role==='admin'||V.role==='agent'){await refreshChatNotifications();setInterval(()=>{if(V.role==='admin'||V.role==='agent')refreshChatNotifications()},15000);setInterval(()=>{if(V.role==='agent'&&V.agent){const ag=S.agents.find(x=>x.h===V.agent);if(ag)loadAgentData(ag).then(()=>{if(V.agentTab)R()}).catch(e=>console.warn('Agent bo‘limlari yangilanmadi:',e.message))}},45000)}R()}).catch(()=>{$('#app').innerHTML='<main><p class="rd">data.json yuklanmadi. Saytni GitHub Pages orqali oching.</p></main>'});
+BE.load().then(async j=>{S=j;if(!Array.isArray(S.tasks))S.tasks=[];if(!Array.isArray(S.agents))S.agents=[];if(V.role==='admin'&&BE.on&&!BE.tok)V.role=null;if(BE.on)BE.hit();if(V.role==='admin'&&BE.on&&BE.tok)await loadAdminAgents();if(V.role==='agent'&&BE.on&&V.agent){try{const p=await BE.rpc('get_scp_agent_profile',{p_agent_code:V.agent});if(p&&p.alias){const a={h:V.agent,dbId:p.id,name:p.alias,rank:p.agent_level||'L-1',done:[],points:Number(p.points)||0,completed_operations:Number(p.completed_operations)||0};S.agents=[a];await loadAgentData(a)}else V.role=null}catch{V.role=null}}if(V.role==='admin'||V.role==='agent'){await refreshChatNotifications();setInterval(()=>{if(V.role==='admin'||V.role==='agent')refreshChatNotifications()},15000);setInterval(async()=>{if(V.role!=='agent'||!V.agent||!BE.on)return;try{const before=JSON.stringify({tasks:S.tasks,missions:S.missions,profile:V.agentData?.profile,scp:V.agentData?.scp,docs:V.agentData?.docs,ops:V.agentData?.ops,media:V.agentData?.media,directory:V.agentData?.directory,peer:V.agentPeerChat,chat:V.chat});const fresh=await BE.load();if(fresh&&typeof fresh==='object'){if(Array.isArray(fresh.tasks))S.tasks=fresh.tasks;if(Array.isArray(fresh.missions))S.missions=fresh.missions;if(Array.isArray(fresh.sections))S.sections=fresh.sections;if(fresh.site)S.site=fresh.site;}const ag=S.agents.find(x=>x.h===V.agent);if(ag)await loadAgentData(ag);if(V.agentTab==='agents'&&V.peerId)await loadAgentPeerChat();if(V.agentTab==='contact')await loadAgentChat();const after=JSON.stringify({tasks:S.tasks,missions:S.missions,profile:V.agentData?.profile,scp:V.agentData?.scp,docs:V.agentData?.docs,ops:V.agentData?.ops,media:V.agentData?.media,directory:V.agentData?.directory,peer:V.agentPeerChat,chat:V.chat});if(before!==after&&document.getElementById('app'))R();}catch(e){console.warn('Agent panelini yangilashda xato:',e.message)}},45000)}R()}).catch(()=>{$('#app').innerHTML='<main><p class="rd">data.json yuklanmadi. Saytni GitHub Pages orqali oching.</p></main>'});
 </script>
 <script>
 /* SECRET FILES — vizual qatlam. Sayt mantiqiga (app.js) tegmaydi. */

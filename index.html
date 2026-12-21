@@ -111,13 +111,66 @@ details[open]>summary{border-bottom:1px dashed var(--ln);padding-bottom:8px;marg
 #boot .bar{margin-top:14px;height:3px;background:#2a0a0c;position:relative}
 #boot .bar i{position:absolute;inset:0;background:var(--rd);transform-origin:left;animation:load 1s ease-out both}
 @keyframes load{from{transform:scaleX(0)}}
+
+/* --- SECRET FILES v3: portal tuzilishi --- */
+main{max-width:860px}
+.ses{font-size:11px;color:#6bd18a;letter-spacing:1px;white-space:nowrap}
+@media(max-width:600px){.ses{display:none}}
+.prof{display:flex;gap:14px;align-items:center;margin:14px 0;padding:14px;border:1px solid var(--ln);border-left:4px solid var(--rd);background:linear-gradient(#181818,#0c0c0c)}
+.prof b{font-size:18px;letter-spacing:2px}
+.av{width:56px;height:56px;flex:none;display:flex;align-items:center;justify-content:center;border:2px solid var(--rd);color:var(--rd);font-size:26px;font-weight:700}
+.ok{color:#6bd18a}
+.nav{display:flex;gap:8px;position:sticky;top:calc(env(safe-area-inset-top,0px) + 54px);z-index:8;background:var(--bg);padding:8px 0;overflow-x:auto}
+.nav a{flex:none;padding:10px 16px;min-height:44px;border:1px solid var(--ln);color:var(--tx);text-decoration:none;letter-spacing:2px;font-size:13px;transition:.15s}
+.nav a:hover{border-color:var(--rd);color:var(--rd)}
+html{scroll-behavior:smooth}
+h2[id]{scroll-margin-top:120px}
+details.card{overflow:hidden}
+details.card::after{content:"CLASSIFIED";position:absolute;right:-6px;top:12px;transform:rotate(12deg);font-size:26px;font-weight:700;color:var(--rd);opacity:.07;pointer-events:none}
+.dn{margin-left:auto;font-size:11px;color:var(--mu);letter-spacing:2px;padding-left:10px}
+.dn+.lv{margin-left:10px}
+.pre{line-height:1.75}
+.ld{text-align:center;margin-top:30vh;color:var(--rd);letter-spacing:3px;animation:pulse 1.2s infinite}
+@media(min-width:900px){
+ main.adm{max-width:1100px;display:grid;grid-template-columns:200px 1fr;gap:0 28px;align-items:start}
+ .adm .tabs{flex-direction:column;overflow:visible;top:70px;grid-row:1/8;padding:0}
+ .adm>*:not(.tabs){grid-column:2}
+}
 </style>
 <meta name="theme-color" content="#000000">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 </head>
 <body>
-<div id="app"></div>
+<div id="app"><p class="ld">MAʼLUMOTLAR YUKLANMOQDA...</p></div>
 
+<script src="config.js"></script>
+<script>
+/* Supabase qatlami (REST orqali). config.js boʻsh boʻlsa oʻchiq: sayt avvalgidek ishlaydi. */
+const BE=(()=>{
+ const C=window.SCP_CFG||{},on=!!(C.url&&C.anonKey),b={on,tok:null,uid:null,vis:null};
+ const hd=(t,x)=>({apikey:C.anonKey,Authorization:'Bearer '+(t||C.anonKey),'Content-Type':'application/json',...x});
+ try{const k=JSON.parse(sessionStorage.getItem('scp_tok')||'null');if(k){b.tok=k.t;b.uid=k.u}}catch{}
+ b.load=async()=>{if(on){try{const r=await fetch(C.url+'/rest/v1/site_content?id=eq.1&select=data',{headers:hd()});if(r.ok){const j=await r.json();if(j[0]&&j[0].data)return j[0].data}}catch{}}
+  return (await fetch('data.json?t='+Date.now())).json()};
+ b.login=async(em,pw)=>{try{
+  const r=await fetch(C.url+'/auth/v1/token?grant_type=password',{method:'POST',headers:hd(),body:JSON.stringify({email:em,password:pw})});
+  const j=await r.json();if(!r.ok)return{err:'ACCESS DENIED — email yoki parol notoʻgʻri'};
+  const a=await fetch(C.url+'/rest/v1/admins?select=user_id',{headers:hd(j.access_token)});const ad=a.ok?await a.json():[];
+  if(!ad.length)return{err:'ACCESS DENIED — bu hisob admin emas'};
+  b.tok=j.access_token;b.uid=j.user.id;try{sessionStorage.setItem('scp_tok',JSON.stringify({t:b.tok,u:b.uid}))}catch{}
+  b.log('Admin tizimga kirdi');b.stats();return{ok:1}}catch{return{err:'Serverga ulanib boʻlmadi. Internetni tekshiring.'}}};
+ b.out=()=>{b.tok=b.uid=null;try{sessionStorage.removeItem('scp_tok')}catch{}};
+ b.save=async d=>{try{
+  const r=await fetch(C.url+'/rest/v1/site_content',{method:'POST',headers:hd(b.tok,{Prefer:'resolution=merge-duplicates'}),body:JSON.stringify({id:1,data:d,updated_at:new Date().toISOString(),updated_by:b.uid})});
+  if(r.status===401)return{err:'Seans tugadi. Qayta kiring.'};if(!r.ok)return{err:'Saqlashda xato: HTTP '+r.status};
+  b.log('Kontent saqlandi');return{ok:1}}catch{return{err:'Serverga ulanib boʻlmadi.'}}};
+ b.log=a=>fetch(C.url+'/rest/v1/activity_log',{method:'POST',headers:hd(b.tok),body:JSON.stringify({user_id:b.uid,action:a})}).catch(()=>{});
+ b.hit=()=>{try{if(sessionStorage.getItem('scp_hit'))return;sessionStorage.setItem('scp_hit','1')}catch{}fetch(C.url+'/rest/v1/rpc/hit',{method:'POST',headers:hd(),body:'{}'}).catch(()=>{})};
+ b.stats=async()=>{try{const r=await fetch(C.url+'/rest/v1/visits?select=day,n',{headers:hd(b.tok)});if(r.ok)b.vis=await r.json()}catch{}};
+ b.upload=async(path,f)=>{const r=await fetch(C.url+'/storage/v1/object/media/'+path,{method:'POST',headers:{apikey:C.anonKey,Authorization:'Bearer '+b.tok,'Content-Type':f.type||'application/octet-stream'},body:f});
+  if(!r.ok)throw new Error('HTTP '+r.status);return C.url+'/storage/v1/object/public/media/'+path};
+ return b})();
+</script>
 <script>
 const $=s=>document.querySelector(s);
 const AH='ae87ef4b9295e20a4557d4f0891248a72c7e97a5131c1d9b546bcaea6095c4e6';
@@ -126,6 +179,7 @@ const GH=()=>{try{return{repo:'',token:'',...JSON.parse(sessionStorage.getItem('
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const hash=async t=>{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('scp:'+t.trim().toUpperCase()));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')};
 const I={eye:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',lock:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>',doc:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg>',warn:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/></svg>'};
+const rd=t=>{let n=0;return esc(t).replace(/[\p{L}ʻ]{7,}/gu,w=>(++n%9===0)?`<span class="redact" tabindex="0">${w}</span>`:w)};
 const uid=()=>Math.random().toString(36).slice(2,8);
 let V={role:null,agent:null,adm:false,tab:'site',msg:'',dirty:false};
 try{const s=JSON.parse(sessionStorage.getItem('scp')||'null');if(s)Object.assign(V,s)}catch{}
@@ -140,6 +194,12 @@ const nextTxt=a=>{const L=LV(),l=lvl(a);return l>=L.length?'Eng yuqori daraja �
 const pic=u=>/^(https:\/\/|images\/|[\w.-]+\.(png|jpe?g|webp|gif)$)/i.test(u||'')?`<img class="pic" src="${esc(u)}" alt="" loading="lazy">`:'';
 async function upload(inp){
   const f=inp.files[0],d=inp.dataset,g=GH();if(!f)return;
+  if(BE.on&&BE.tok){
+    if(f.size>3*1024*1024||!/\.(jpe?g|png|webp|gif)$/i.test(f.name)){V.msg='Faqat JPG, PNG, WEBP yoki GIF, 3 MB gacha.';return R()}
+    try{const p='img/'+d.id+'-'+Date.now().toString(36)+'.'+f.name.split('.').pop().toLowerCase(),u=await BE.upload(p,f);
+      const o=d.up==='sec'?S.sections.find(x=>x.id===d.id):S.missions.find(x=>x.id===d.id);o.img=u;dirty();V.msg='Rasm yuklandi. Endi SAQLASH ni bosing.'}
+    catch(e){V.msg='Rasm yuklanmadi: '+e.message}
+    return R()}
   if(!g.repo||!g.token){V.msg='Rasm yuklash uchun avval GitHub ulang (Sozlamalar). Yoki rasmni repoga oʻzingiz yuklab, yoʻlini yozing: images/nom.jpg';return R()}
   if(f.size>3*1024*1024){V.msg='Rasm 3 MB dan kichik boʻlsin.';return R()}
   const ext=(f.name.split('.').pop()||'').toLowerCase();
@@ -162,23 +222,26 @@ function missionList(a,ms){
     cur=false;
     const form=(m.ah&&m.ah.length)?`<input data-ansin="${m.id}" placeholder="Javobingiz" autocomplete="off"><button class="b" data-act="submit" data-id="${m.id}">JAVOBNI YUBORISH ▸</button>`:'<p class="mu sm">Bu bosqich admin tasdiqlagach yopiladi.</p>';
     return `<div class="card"><b>${i+1}-bosqich: ${esc(m.title)}</b> <span class="tag">${esc(m.pts)} BALL</span><p class="pre">${esc(m.desc)}</p>${pic(m.img)}${form}</div>`}).join('')}
-const hdr=l=>`<header>${I.eye}<b>${esc(S.site.title)} · ${l}</b><button class="out" data-act="out">Chiqish</button></header>`;
-const login=()=>`<div class="box"><div class="term">&gt; SCP://XAVFSIZ-TERMINAL<br>&gt; ULANISH: SHIFRLANGAN<br>&gt; HOLAT: KUTILMOQDA</div><span class="stamp">${V.adm?'ADMINISTRATOR':'MAXFIY'}</span><h1>${esc(S.site.title)}</h1><p class="mu">${esc(S.site.motto)}</p><label>${I.lock}${V.adm?'ADMIN PAROLI':'AGENT KODI'}</label><input id="in" type="password" autocomplete="off" placeholder="••••••••"><p class="rd">${esc(V.msg)}</p><div class="warn">${I.warn}<span>Ruxsatsiz kirish urinishlari qayd etiladi.</span></div><button class="b" data-act="${V.adm?'ladm':'login'}">KIRISH ▸</button><p><a href="#" class="mu sm" data-act="adm">${V.adm?'◂ Agent sifatida kirish':'Administrator'}</a></p></div>`;
-const agent=a=>{const ms=S.missions.filter(m=>m.to.includes(a.h));return hdr('AGENT '+esc(a.name)+' [L-'+lvl(a)+']')+`<main><div class="notice">${esc(S.site.notice)}</div><div class="stats"><div><b>${pts(a)}</b><span>BALL</span></div><div><b>${ms.filter(m=>doneOf(a).includes(m.id)).length}/${ms.length}</b><span>VAZIFALAR</span></div></div><p class="mu sm">${nextTxt(a)}</p><h2>▌ VAZIFALAR</h2>${V.amsg?`<div class="notice">${esc(V.amsg)}</div>`:''}${missionList(a,ms)}<h2>▌ ARXIV BOʻLIMLARI</h2>${S.sections.map(s=>`<details class="card"><summary>${I.doc}${esc(s.title)}<span class="lv">MAXFIY</span></summary><p class="pre">${esc(s.body)}</p>${pic(s.img)}</details>`).join('')||'<p class="mu">Boʻlimlar yoʻq.</p>'}</main>`};
+const hdr=l=>`<header>${I.eye}<b>${esc(S.site.title)} · ${l}</b><span class="ses">● ULANISH XAVFSIZ</span><button class="out" data-act="out">Chiqish</button></header>`;
+const login=()=>`<div class="box"><div class="term">&gt; SCP://XAVFSIZ-TERMINAL<br>&gt; ULANISH: SHIFRLANGAN<br>&gt; HOLAT: KUTILMOQDA</div><span class="stamp">${V.adm?'ADMINISTRATOR':'MAXFIY'}</span><h1>${esc(S.site.title)}</h1><p class="mu">${esc(S.site.motto)}</p>${V.adm&&BE.on?'<label>ADMIN EMAIL</label><input id="em" type="email" autocomplete="username" placeholder="email">':''}<label>${I.lock}${V.adm?'ADMIN PAROLI':'AGENT KODI'}</label><input id="in" type="password" autocomplete="off" placeholder="••••••••"><p class="rd">${esc(V.msg)}</p><div class="warn">${I.warn}<span>Ruxsatsiz kirish urinishlari qayd etiladi.</span></div><button class="b" data-act="${V.adm?'ladm':'login'}">KIRISH ▸</button><p><a href="#" class="mu sm" data-act="adm">${V.adm?'◂ Agent sifatida kirish':'Administrator'}</a></p></div>`;
+const agent=a=>{const ms=S.missions.filter(m=>m.to.includes(a.h));return hdr('AGENT '+esc(a.name)+' [L-'+lvl(a)+']')+`<main><div class="prof"><div class="av">${esc(a.name.slice(0,1).toUpperCase())}</div><div><div class="mu sm">AGENT ID</div><b>SCP-${a.h.slice(0,8).toUpperCase()}</b><div class="sm">${esc(a.name)} · <span class="rd">L-${lvl(a)}</span> · <span class="ok">FAOL</span></div></div></div><nav class="nav"><a href="#vz">VAZIFALAR</a><a href="#ar">ARXIV</a></nav><div class="notice">${esc(S.site.notice)}</div><div class="stats"><div><b>${pts(a)}</b><span>BALL</span></div><div><b>${ms.filter(m=>doneOf(a).includes(m.id)).length}/${ms.length}</b><span>VAZIFALAR</span></div></div><p class="mu sm">${nextTxt(a)}</p><h2 id="vz">▌ VAZIFALAR</h2>${V.amsg?`<div class="notice">${esc(V.amsg)}</div>`:''}${missionList(a,ms)}<h2 id="ar">▌ ARXIV BOʻLIMLARI</h2>${S.sections.map((s,i)=>`<details class="card"><summary>${I.doc}${esc(s.title)}<span class="dn">ARX-${String(i+1).padStart(3,"0")}</span><span class="lv">MAXFIY</span></summary><p class="pre">${rd(s.body)}</p>${pic(s.img)}</details>`).join('')||'<p class="mu">Boʻlimlar yoʻq.</p>'}</main>`};
 const T={
 site:()=>`<label>SAYT NOMI</label><input data-s="title" value="${esc(S.site.title)}"><label>SHIOR</label><input data-s="motto" value="${esc(S.site.motto)}"><label>EʼLON (agentlarga koʻrinadi)</label><textarea data-s="notice">${esc(S.site.notice)}</textarea><label>DARAJA BALLARI (L-1, L-2, L-3… uchun, vergul bilan)</label><input data-lv value="${esc(LV().join(', '))}"><h2>▌ GITHUB ULANISH</h2><label>REPO (egasi/nomi)</label><input data-gh="repo" value="${esc(GH().repo)}" placeholder="ismingiz/scp-sayt"><label>TOKEN (faqat shu seans uchun)</label><input data-gh="token" type="password" value="${esc(GH().token)}">`,
 sec:()=>S.sections.map(s=>`<div class="card"><input data-sec="${s.id}" data-f="title" value="${esc(s.title)}"><textarea data-sec="${s.id}" data-f="body">${esc(s.body)}</textarea><label>RASM (images/nom.jpg yoki https://…)</label><input data-sec="${s.id}" data-f="img" value="${esc(s.img||'')}"><label>YOKI RASM YUKLASH</label><input type="file" accept="image/*" data-up="sec" data-id="${s.id}"><button class="b r" data-act="delsec" data-id="${s.id}">Oʻchirish</button></div>`).join('')+`<button class="b" data-act="addsec">+ BOʻLIM QOʻSHISH</button>`,
 ag:()=>`<div class="card"><label>ISM</label><input id="nn"><label>BOSHLANGʻICH DARAJA</label><input id="nr" value="L-1"><label>KIRISH KODI (siz berasiz)</label><input id="nc"><button class="b" data-act="addag">+ AGENT QOʻSHISH</button></div>`+S.agents.map(a=>`<div class="card"><b>${esc(a.name)}</b> <span class="tag">L-${lvl(a)}</span> <span class="mu">${pts(a)} ball</span><br><button class="b r" data-act="delag" data-id="${a.h}">Oʻchirish</button></div>`).join(''),
+st:()=>{const v=BE.vis,tot=v?v.reduce((n,x)=>n+x.n,0):'—',td=v?(v.find(x=>x.day===new Date().toISOString().slice(0,10))||{n:0}).n:'—';
+  return `<div class="stats"><div><b>${S.agents.length}</b><span>AGENTLAR</span></div><div><b>${S.missions.length}</b><span>TOPSHIRIQLAR</span></div><div><b>${S.agents.reduce((n,a)=>n+a.done.length,0)}</b><span>BAJARILGAN</span></div><div><b>${S.sections.length}</b><span>BOʻLIMLAR</span></div><div><b>${tot}</b><span>KIRISHLAR (JAMI)</span></div><div><b>${td}</b><span>BUGUN</span></div></div>${BE.on?'':'<p class="mu sm">Kirishlar statistikasi uchun bazani ulang (QOLLANMA.md).</p>'}`},
 qr:()=>qrView(),
 ms:()=>`<div class="card"><label>SARLAVHA</label><input id="mt"><label>TAVSIF</label><textarea id="md"></textarea><label>BALL</label><input id="mp" type="number" value="10"><label>TOʻGʻRI JAVOB (ixtiyoriy; bir nechta boʻlsa | bilan)</label><input id="ma"><button class="b" data-act="addm">+ VAZIFA QOʻSHISH</button></div>`+S.missions.map(m=>`<div class="card"><input data-mi="${m.id}" data-f="title" value="${esc(m.title)}"><textarea data-mi="${m.id}" data-f="desc">${esc(m.desc)}</textarea><label>RASM (images/nom.jpg yoki https://…)</label><input data-mi="${m.id}" data-f="img" value="${esc(m.img||'')}"><label>YOKI RASM YUKLASH</label><input type="file" accept="image/*" data-up="mi" data-id="${m.id}"><label>BALL</label><input data-mi="${m.id}" data-f="pts" type="number" value="${esc(m.pts)}"><label>TOʻGʻRI JAVOB (${m.ah&&m.ah.length?'✔ oʻrnatilgan':'⚠ yoʻq'}) — yangisini yozing; bir nechta boʻlsa | bilan ajrating</label><input data-ans="${m.id}" placeholder="Yangi javob">${S.agents.map(a=>`<div class="row"><span>${esc(a.name)}</span><label><input type="checkbox" data-as="${m.id}" data-a="${a.h}" ${m.to.includes(a.h)?'checked':''}> Berilgan</label><label><input type="checkbox" data-dn="${m.id}" data-a="${a.h}" ${a.done.includes(m.id)?'checked':''}> Bajarildi</label></div>`).join('')}<button class="b r" data-act="delm" data-id="${m.id}">Oʻchirish</button></div>`).join('')};
 function qrSvg(c,m){const q=qrcode(0,'M');q.addData(location.href.split('#')[0]);q.make();return q.createSvgTag(c,m)}
 function qrView(){let svg='';try{svg=qrSvg(6,3)}catch{}
   return `<div class="card"><p class="mu sm">SAYT HAVOLASI</p><p class="pre">${esc(location.href.split('#')[0])}</p><div class="qr" style="background:#fff;padding:6px;max-width:300px;margin:14px auto">${svg||'<p style="color:#000">QR yaratib boʻlmadi (internetni tekshiring).</p>'}</div><p class="mu sm">Telefon kamerasi bilan skaner qiling: sayt kirish oynasi ochiladi.</p><button class="b" data-act="qrdl">QR NI YUKLAB OLISH (SVG)</button></div>`}
-const TABS=[['site','Sozlamalar'],['sec','Boʻlimlar'],['ag','Agentlar'],['ms','Vazifalar'],['qr','QR kod']];
-const admin=()=>hdr('ADMIN PANEL')+`<main><div class="tabs">${TABS.map(([k,n])=>`<button class="chip ${V.tab===k?'on':''}" data-act="tab" data-k="${k}">${n}</button>`).join('')}</div>${V.msg?`<p class="wn">${esc(V.msg)}</p>`:''}${T[V.tab]()}</main><div id="save" class="${V.dirty?'d':''}"><button class="b" data-act="save">SAQLASH ▸</button></div>`;
+const TABS=[['site','Sozlamalar'],['sec','Boʻlimlar'],['ag','Agentlar'],['ms','Vazifalar'],['st','Statistika'],['qr','QR kod']];
+const admin=()=>hdr('ADMIN PANEL')+`<main class="adm"><div class="tabs">${TABS.map(([k,n])=>`<button class="chip ${V.tab===k?'on':''}" data-act="tab" data-k="${k}">${n}</button>`).join('')}</div>${V.msg?`<p class="wn">${esc(V.msg)}</p>`:''}${T[V.tab]()}</main><div id="save" class="${V.dirty?'d':''}"><button class="b" data-act="save">SAQLASH ▸</button></div>`;
 function R(){const a=S.agents.find(x=>x.h===V.agent);$('#app').innerHTML=V.role==='admin'?admin():(V.role==='agent'&&a)?agent(a):login()}
 const dirty=()=>{V.dirty=true;$('#save')?.classList.add('d')};
 async function save(){
+  if(BE.on&&BE.tok){const r=await BE.save(S);if(r.ok){V.dirty=false;V.msg='Saqlandi. Oʻzgarishlar saytda darhol koʻrinadi.';BE.stats()}else V.msg=r.err;return R()}
   const g=GH(),body=JSON.stringify(S,null,2);
   if(!g.repo||!g.token){
     const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([body],{type:'application/json'}));a.download='data.json';a.click();
@@ -196,8 +259,8 @@ document.addEventListener('click',async e=>{
   const k=t.dataset.act,id=t.dataset.id;V.msg='';V.amsg='';
   if(k==='adm')V.adm=!V.adm;
   else if(k==='login'){const h=await hash($('#in').value);if(S.agents.some(a=>a.h===h)){V.role='agent';V.agent=h;keep()}else V.msg='ACCESS DENIED — kod notoʻgʻri'}
-  else if(k==='ladm'){if(await hash($('#in').value)===AH){V.role='admin';keep()}else V.msg='ACCESS DENIED — parol notoʻgʻri'}
-  else if(k==='out'){V.role=V.agent=null;V.adm=false;keep()}
+  else if(k==='ladm'){if(BE.on){const r=await BE.login($('#em').value.trim(),$('#in').value);if(r.ok){V.role='admin';keep()}else V.msg=r.err}else if(await hash($('#in').value)===AH){V.role='admin';keep()}else V.msg='ACCESS DENIED — parol notoʻgʻri'}
+  else if(k==='out'){BE.out();V.role=V.agent=null;V.adm=false;keep()}
   else if(k==='tab')V.tab=t.dataset.k;
   else if(k==='qrdl'){try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([qrSvg(10,4)],{type:'image/svg+xml'}));a.download='scp-qr.svg';a.click()}catch{}return}
   else if(k==='submit'){
@@ -230,7 +293,7 @@ document.addEventListener('change',async e=>{const d=e.target.dataset,c=e.target
   if(d.as){const m=S.missions.find(x=>x.id===d.as);m.to=m.to.filter(h=>h!==d.a);if(c)m.to.push(d.a);dirty()}
   if(d.dn){const a=S.agents.find(x=>x.h===d.a);a.done=a.done.filter(i=>i!==d.dn);if(c)a.done.push(d.dn);dirty()}});
 document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;if(e.target.id==='in')$('.box .b').click();else if(e.target.dataset.ansin)e.target.closest('.card').querySelector('[data-act=submit]').click()});
-fetch('data.json?t='+Date.now()).then(r=>r.json()).then(j=>{S=j;R()}).catch(()=>{$('#app').innerHTML='<main><p class="rd">data.json yuklanmadi. Saytni GitHub Pages orqali oching.</p></main>'});
+BE.load().then(j=>{S=j;if(V.role==='admin'&&BE.on&&!BE.tok)V.role=null;if(BE.on)BE.hit();R()}).catch(()=>{$('#app').innerHTML='<main><p class="rd">data.json yuklanmadi. Saytni GitHub Pages orqali oching.</p></main>'});
 </script>
 <script>
 /* SECRET FILES — vizual qatlam. Sayt mantiqiga (app.js) tegmaydi. */

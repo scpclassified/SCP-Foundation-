@@ -576,10 +576,18 @@ function adminChatPanel(){
 async function loadAgentChat(){
  const a=S?.agents?.find(x=>x.h===V.agent);if(!a)throw new Error('Agent seansi topilmadi.');
  V.chat=await BE.rpc('scp_chat_get',{p_agent_code:a.h,p_agent_id:null});
+ await syncAgentUnreadSummary();
+}
+async function syncAgentUnreadSummary(){
+ if(!V.agent||!BE.on)return;
+ const n=await BE.rpc('scp_agent_unread_summary',{p_agent_code:V.agent});
+ V.agentUnreadSummary=n||{};V.chatNoticeCount=Number(n?.count)||0;
 }
 async function loadAgentPeerChat(){
  const a=S?.agents?.find(x=>x.h===V.agent);if(!a||!V.peerId)throw new Error('Agent yoki suhbatdosh tanlanmagan.');
  V.agentPeerChat=await BE.rpc('scp_agent_chat_get',{p_agent_code:a.h,p_peer_id:V.peerId});
+ const peer=(V.agentData?.directory||[]).find(x=>String(x.id)===String(V.peerId));if(peer)peer.unread_count=0;
+ await syncAgentUnreadSummary();
 }
 async function loadAdminAgentMessages(){
  if(!V.agentAuditId)throw new Error('Agent tanlanmagan.');
@@ -743,29 +751,31 @@ async function refreshChatNotifications(){
  V.chatNoticeBusy=true;
  const previous=Number(V.chatNoticeCount)||0,previousAgents=Number(V.chatNoticeAgents)||0;
  try{
-  let count=0,agents=0;
-  if(V.role==='admin'&&BE.tok){const n=await BE.adminRpc('scp_chat_admin_unread',{});count=Number(n?.count)||0;agents=Number(n?.agents)||0;}
-  else if(V.role==='agent'&&V.agent){const n=await BE.rpc('scp_agent_unread_summary',{p_agent_code:V.agent});V.agentUnreadSummary=n||{};count=Number(n?.count)||0;}
-  else return;
-  V.chatNoticeCount=count;V.chatNoticeAgents=agents;
-  const changed=previous!==count||previousAgents!==agents;
-  if(V.role==='admin'&&V.tab==='chat'){
-   const before=JSON.stringify({inbox:V.chatInbox,chat:V.chat,audit:V.agentAuditMessages});
-   await loadAdminChat();
-   if(V.agentAuditId)await loadAdminAgentMessages();
-   if(before!==JSON.stringify({inbox:V.chatInbox,chat:V.chat,audit:V.agentAuditMessages}))R();
-  }else if(V.role==='agent'){
-   if(V.agentTab==='contact'){
-    const before=JSON.stringify(V.chat?.messages||[]);
-    await loadAgentChat();
-    if(before!==JSON.stringify(V.chat?.messages||[]))R();
-   }else if(V.agentTab==='agents'&&V.peerId){
-    const before=JSON.stringify(V.agentPeerChat?.messages||[]);
-    await loadAgentPeerChat();
-    if(before!==JSON.stringify(V.agentPeerChat?.messages||[]))R();
+  if(V.role==='admin'&&BE.tok){
+   let n=await BE.adminRpc('scp_chat_admin_unread',{});
+   V.chatNoticeCount=Number(n?.count)||0;V.chatNoticeAgents=Number(n?.agents)||0;
+   if(V.tab==='chat'){
+    const before=JSON.stringify({inbox:V.chatInbox,chat:V.chat,audit:V.agentAuditMessages});
+    await loadAdminChat();
+    if(V.agentAuditId)await loadAdminAgentMessages();
+    n=await BE.adminRpc('scp_chat_admin_unread',{});
+    V.chatNoticeCount=Number(n?.count)||0;V.chatNoticeAgents=Number(n?.agents)||0;
+    if(before!==JSON.stringify({inbox:V.chatInbox,chat:V.chat,audit:V.agentAuditMessages}))V.chatDataChanged=true;
    }
+  }else if(V.role==='agent'&&V.agent){
+   const n=await BE.rpc('scp_agent_unread_summary',{p_agent_code:V.agent});
+   V.agentUnreadSummary=n||{};V.chatNoticeCount=Number(n?.count)||0;V.chatNoticeAgents=0;
+   if(V.agentTab==='contact')await loadAgentChat();
+   else if(V.agentTab==='agents'&&V.peerId)await loadAgentPeerChat();
+  }else return;
+  const changed=previous!==Number(V.chatNoticeCount)||previousAgents!==Number(V.chatNoticeAgents);
+  if((changed||V.chatDataChanged)&&document.getElementById('app')){
+   const drafts={peer:$('#agent-peer-message')?.value||'',contact:$('#admin-chat-message')?.value||'',support:$('#agent-chat-message')?.value||''};
+   R();V.chatDataChanged=false;
+   if($('#agent-peer-message'))$('#agent-peer-message').value=drafts.peer;
+   if($('#admin-chat-message'))$('#admin-chat-message').value=drafts.contact;
+   if($('#agent-chat-message'))$('#agent-chat-message').value=drafts.support;
   }
-  if(changed&&document.getElementById('app'))R();
  }catch(err){console.warn('Chat bildirishnomasi yuklanmadi:',err.message)}
  finally{V.chatNoticeBusy=false;}
 }

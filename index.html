@@ -562,7 +562,7 @@ function chatThreadHtml(messages=[],mineRole='agent'){
 }
 function agentChatPanel(){
  const chat=V.chat||{};
- return '<div class="card"><div class="row"><div><b>SCP ADMINISTRATSIYA</b><div class="mu sm">Rasmiy administrator profili · Maxfiy yozishma</div></div><span class="tag">ADMIN</span></div><div class="chat-thread">'+chatThreadHtml(chat.messages,'agent')+'</div><div class="chat-compose"><textarea id="agent-chat-message" maxlength="3000" placeholder="Administratorga xabar yozing..."></textarea><button class="b" data-act="sendAgentChat">XABARNI YUBORISH ▸</button><button class="chip" data-act="refreshAgentChat">YANGILASH ↻</button></div></div>';
+ return '<div class="card">'+(V.amsg?'<div class="notice">'+esc(V.amsg)+'</div>':'')+'<div class="row"><div><b>SCP ADMINISTRATSIYA</b><div class="mu sm">Rasmiy administrator profili · Maxfiy yozishma</div></div><span class="tag">ADMIN</span></div><div class="chat-thread">'+chatThreadHtml(chat.messages,'agent')+'</div><div class="chat-compose"><textarea id="agent-chat-message" maxlength="3000" placeholder="Administratorga xabar yozing..."></textarea><button class="b" data-act="sendAgentChat">XABARNI YUBORISH ▸</button><button class="chip" data-act="refreshAgentChat">YANGILASH ↻</button></div></div>';
 }
 function adminChatPanel(){
  const list=Array.isArray(V.chatInbox)?V.chatInbox:[],id=V.chatAgentId;

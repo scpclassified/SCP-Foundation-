@@ -397,8 +397,19 @@ async function modAction(k,action,id){
  if(action==='edit'){
   const x=MOD[k].rows.find(r=>String(r.id)===String(id));if(!x)throw new Error('Yozuv topilmadi.');
   const ask=(label,key)=>{const v=prompt(label,x[key]??'');return v===null?null:v};let patch={};
-  const fields=k==='scp'?[['SCP raqami','item_number'],['Nomi','title'],['Obyekt sinfi','object_class'],['Xavf darajasi','risk_level'],['Qisqacha tavsif','summary'],['Izolyatsiya tartibi','containment_procedure'],['Toʻliq tavsif','description'],['Asosiy rasm URL','primary_image']]:k==='docs'?[['Hujjat nomi','title'],['Tavsif','description'],['Maxfiylik darajasi','classification']]:k==='media'?[['Media nomi','title'],['Tavsif','description'],['Kategoriya','category']]:k==='profiles'?[['Taxallus','alias'],['Lavozim','position'],['Daraja','agent_level'],['Avatar URL','avatar_url'],['Bio','bio']]:[['Operatsiya nomi','title'],['Tavsif','description'],['Qiyinlik','difficulty']];
-  for(const [label,key] of fields){const v=ask(label,key);if(v===null)return;patch[key]=v;}
+  const fields=k==='scp'?[['SCP raqami','item_number'],['Nomi','title'],['Obyekt sinfi','object_class'],['Xavf darajasi','risk_level'],['Qisqacha tavsif','summary'],['Izolyatsiya tartibi','containment_procedure'],['Toʻliq tavsif','description'],['Asosiy rasm URL','primary_image']]:k==='docs'?[['Hujjat nomi','title'],['Tavsif','description'],['Maxfiylik darajasi','classification']]:k==='media'?[['Media nomi','title'],['Tavsif','description'],['Kategoriya','category']]:k==='profiles'?[['Taxallus','alias'],['Lavozim','position'],['Daraja','agent_level'],['Avatar URL','avatar_url'],['Bio','bio']]:[['Operatsiya kodi','operation_code'],['Operatsiya nomi','title'],['Tavsif','description'],['Qiyinlik','difficulty'],['Mukofot balli','reward_points']];
+  for(const [label,key] of fields){const v=ask(label,key);if(v===null)return;patch[key]=key==='reward_points'?Math.max(0,Number(v)||0):v;}
+  if(k==='ops'){
+   const answer=prompt('Yangi toʻgʻri javob (oʻzgartirmaslik uchun boʻsh qoldiring):','');
+   if(answer===null)return;
+   if(answer.trim())patch.answer_hash=await hash(answer);
+   const mediaUrl=prompt('Topshiriq rasmi URL (oʻzgartirmaslik uchun boʻsh qoldiring):','');
+   if(mediaUrl===null)return;
+   if(mediaUrl.trim())patch.prompt_media=[{url:mediaUrl.trim(),type:'image'}];
+   const active=prompt('Faol holat (true yoki false):',String(x.is_active));
+   if(active===null)return;
+   if(['true','false'].includes(active.trim().toLowerCase()))patch.is_active=active.trim().toLowerCase()==='true';
+  }
   await BE.api(MOD[k].table,'PATCH',patch,'id=eq.'+val);V.msg='Yozuv yangilandi.';
  }
  if(action==='delete'){await BE.api(MOD[k].table,'DELETE',null,'id=eq.'+val);V.msg='Yozuv oʻchirildi.';}

@@ -1,0 +1,1 @@
+window.SCP_CFG={url:'https://xvhtnnkcliqithgsvlvz.supabase.co',anonKey:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inh2aHRubmtjbGlxaXRoZ3N2bHZ6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc4MzM4OTIsImV4cCI6MjExMzQwOTg5Mn0.2_56QW5Kv8BGKlyECd0t-z6tR4dZaNOYH4NnYZAcINg'};

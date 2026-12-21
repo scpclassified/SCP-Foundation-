@@ -593,22 +593,23 @@ async function loadAdminChat(){
 function agentSectionItems(key){
  const d=V.agentData||{},a=S.agents.find(x=>x.h===V.agent),id=a?.dbId||V.agent;
  if(key==='profile')return d.profile?[d.profile]:[];
+ if(key==='agents')return d.directory||[];
  if(key==='tasks')return (S.tasks||[]).filter(x=>x.toAll||((x.to||[]).includes(id)));
  if(key==='missions')return (S.missions||[]).filter(x=>(x.to||[]).includes(id));
  if(key==='scp')return d.scp||[];
  if(key==='docs')return d.docs||[];
  if(key==='ops')return d.ops||[];
  if(key==='media')return d.media||[];
- if(key==='archive')return (d.docs||[]).filter(x=>String(x.category||'').toLowerCase().includes('arxiv'));
+ if(key==='archive')return S.sections||[];
  return [];
 }
 function agentItemKey(x,i){return String(x.id||x.item_number||x.document_code||x.operation_code||x.title||x.name||i)}
 function refreshAgentSectionBadges(){
  if(V.role!=='agent'||!V.agent)return;
- const keys=['profile','tasks','missions','scp','docs','ops','media','archive'],storageKey='scp_agent_seen_sections_'+V.agent;
+ const keys=['profile','agents','tasks','missions','scp','docs','ops','media','archive'],storageKey='scp_agent_seen_sections_'+V.agent;
  let seen={};try{seen=JSON.parse(localStorage.getItem(storageKey)||'{}')||{}}catch{}
  V.agentSectionBadges={};
- for(const key of keys){const current={};agentSectionItems(key).forEach((x,i)=>current[agentItemKey(x,i)]=JSON.stringify(x));const prior=seen[key];V.agentSectionBadges[key]=prior&&typeof prior==='object'?Object.keys(current).filter(k=>!prior[k]||prior[k]!==current[k]).length:0;if(V.agentTab===key){seen[key]=current;V.agentSectionBadges[key]=0}else if(!prior)seen[key]=current;}
+ for(const key of keys){const current={};agentSectionItems(key).forEach((x,i)=>current[agentItemKey(x,i)]=JSON.stringify(x));const prior=seen[key];V.agentSectionBadges[key]=prior&&typeof prior==='object'?new Set([...Object.keys(current),...Object.keys(prior)]).size?Array.from(new Set([...Object.keys(current),...Object.keys(prior)])).filter(k=>current[k]!==prior[k]).length:0:0;if(V.agentTab===key){seen[key]=current;V.agentSectionBadges[key]=0}else if(!prior)seen[key]=current;}
  try{localStorage.setItem(storageKey,JSON.stringify(seen))}catch{}
 }
 function markAgentSectionSeen(key){if(V.role!=='agent'||!V.agent)return;const sk='scp_agent_seen_sections_'+V.agent;let seen={};try{seen=JSON.parse(localStorage.getItem(sk)||'{}')||{}}catch{}const current={};agentSectionItems(key).forEach((x,i)=>current[agentItemKey(x,i)]=JSON.stringify(x));seen[key]=current;try{localStorage.setItem(sk,JSON.stringify(seen))}catch{}V.agentSectionBadges=V.agentSectionBadges||{};V.agentSectionBadges[key]=0;}

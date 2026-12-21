@@ -295,7 +295,6 @@ b.out=()=>{b.tok=b.uid=null;try{sessionStorage.removeItem('scp_tok')}catch{}};
 </script>
 <script>
 const $=s=>document.querySelector(s);
-const AH='ae87ef4b9295e20a4557d4f0891248a72c7e97a5131c1d9b546bcaea6095c4e6';
 let S=null;
 const GH=()=>{try{return{repo:'',token:'',...JSON.parse(sessionStorage.getItem('scp_gh')||'{}')}}catch{return{repo:'',token:''}}};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -469,7 +468,7 @@ document.addEventListener('click',async e=>{
   const k=t.dataset.act,id=t.dataset.id;V.msg='';V.amsg='';
   if(k==='adm')V.adm=!V.adm;
   else if(k==='login'){const h=await hash($('#in').value);if(!BE.on)V.msg='Agent tizimiga kirish uchun Supabase ulanishi kerak.';else{try{const p=await BE.rpc('get_scp_agent_profile',{p_agent_code:h});if(p&&p.alias){const a={h,dbId:p.id,name:p.alias,rank:p.agent_level||'L-1',done:[],points:Number(p.points)||0,completed_operations:Number(p.completed_operations)||0};S.agents=[a];V.role='agent';V.agent=h;V.agentTab='home';await loadAgentData(a);keep()}else V.msg='ACCESS DENIED — agent kodi notoʻgʻri yoki agent faol emas.'}catch(err){V.msg='Agent tizimiga kirishda xato: '+err.message}}}
-  else if(k==='ladm'){if(BE.on){const r=await BE.login($('#em').value.trim(),$('#in').value);if(r.ok){V.role='admin';await loadAdminAgents();keep()}else V.msg=r.err}else if(await hash($('#in').value)===AH){V.role='admin';keep()}else V.msg='ACCESS DENIED — parol notoʻgʻri'}
+  else if(k==='ladm'){if(!BE.on)V.msg='Administrator kirishi uchun Supabase sozlamasi kerak.';else{const r=await BE.login($('#em').value.trim(),$('#in').value);if(r.ok){V.role='admin';await loadAdminAgents();keep()}else V.msg=r.err}}
   else if(k==='out'){BE.out();V.role=V.agent=null;V.adm=false;V.agentData=null;keep()}
   else if(k==='agentTab'){V.agentTab=t.dataset.k;await loadAgentData(S.agents.find(x=>x.h===V.agent));}
   else if(k==='agentRefresh'){const ag=S.agents.find(x=>x.h===V.agent);if(ag){await loadAgentData(ag);V.msg=V.agentDataErrors?.length?'Yangilandi, lekin ayrim boʻlimlar yuklanmadi: '+V.agentDataErrors.join(' | '):'Agent maʼlumotlari yangilandi.'}}

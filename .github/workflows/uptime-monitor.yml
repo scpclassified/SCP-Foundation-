@@ -1,0 +1,39 @@
+name: SCP site uptime monitor
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: uptime-monitor
+  cancel-in-progress: true
+
+jobs:
+  health-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check GitHub Pages website
+        env:
+          SITE_URL: https://scpclassified.github.io/SCP-Foundation-/
+        run: |
+          set -euo pipefail
+          curl --fail --location --silent --show-error \
+            --retry 3 --retry-delay 5 --retry-all-errors \
+            --max-time 30 "$SITE_URL" -o /tmp/site.html
+          grep -qi '<html' /tmp/site.html
+          echo "Website is responding."
+
+      - name: Check Supabase Auth health
+        env:
+          SUPABASE_URL: https://xvhtnnkcliqithgsvlvz.supabase.co
+        run: |
+          set -euo pipefail
+          curl --fail --location --silent --show-error \
+            --retry 3 --retry-delay 5 --retry-all-errors \
+            --max-time 30 "$SUPABASE_URL/auth/v1/health" -o /tmp/supabase-health.json
+          echo "Supabase Auth health endpoint is responding."
